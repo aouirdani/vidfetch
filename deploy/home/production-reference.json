@@ -1,0 +1,8 @@
+{
+  "commit": "83f039a3b00c92daa6021454deb8d7d89aa4c006",
+  "bundles": {
+    "vidfetch-ovh.cjs": "893fb0f2d8673e030666af9d779d6f05de9da4fe01921180ab13afd0adf36370",
+    "vidfetch-gateway.cjs": "edb6f066a5ac0c233b9c3af57726beb810033c9f8ad608613d87b47862c67bba",
+    "vidfetch-public-worker.cjs": "3bf2e0c5d841211c4c85fd5ac05a9c6bb025db332ef4327836c62c622b5226ab"
+  }
+}

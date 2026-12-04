@@ -1,0 +1,16 @@
+[Unit]
+Description=VidFetch host endpoint for the isolated engine
+DefaultDependencies=no
+BindsTo=vidfetch-home-netns.service vidfetch-home-host-guard.service
+After=vidfetch-home-netns.service vidfetch-home-host-guard.service
+Before=shutdown.target
+Conflicts=shutdown.target
+
+[Socket]
+ListenStream=127.0.0.1:18788
+Service=vidfetch-home-relay.service
+Backlog=64
+NoDelay=yes
+
+[Install]
+WantedBy=multi-user.target

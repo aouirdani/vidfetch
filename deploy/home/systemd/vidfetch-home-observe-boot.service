@@ -1,0 +1,12 @@
+[Unit]
+Description=Observe protected services and Traefik after reboot
+After=network-online.target vidfetch-home-worker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+TimeoutStartSec=90s
+ExecStart=/usr/bin/python3 /opt/vidfetch-home/kit/control.py boot-observe
+
+[Install]
+WantedBy=multi-user.target

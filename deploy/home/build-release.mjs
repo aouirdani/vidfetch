@@ -1,0 +1,33 @@
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { readFile, unlink, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = new URL("../../", import.meta.url);
+process.chdir(fileURLToPath(root));
+const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
+const commit = git("rev-parse", "HEAD");
+if (process.argv[2] === "--dry-run") {
+  console.log("Construction de la release maison Linux x86_64 pour " + commit);
+  process.exit(0);
+}
+git("diff", "--quiet");
+git("diff", "--cached", "--quiet");
+if (process.platform !== "linux" || process.arch !== "x64" || !process.version.startsWith("v22.")) {
+  throw Error("Utiliser Node 22 sur Linux x86_64");
+}
+const out = resolve(process.argv[2] ?? join("build/home-releases", commit));
+const node = (args, env = process.env) => execFileSync(process.execPath, args, { stdio: "inherit", env });
+
+node(["scripts/ovh/build-release.mjs", out], { ...process.env, VIDFETCH_RELEASE: commit });
+const worker = "backend/vidfetch-public-worker.cjs";
+node(["backend/public-worker/build.mjs", join(out, worker)]);
+node(["--check", join(out, worker)]);
+const manifestPath = join(out, "manifest.json");
+const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+await unlink(join(out, "backend/vidfetch-ovh.cjs"));
+delete manifest.files["backend/vidfetch-ovh.cjs"];
+manifest.files[worker] = createHash("sha256").update(await readFile(join(out, worker))).digest("hex");
+await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+console.log("Release maison : " + out);

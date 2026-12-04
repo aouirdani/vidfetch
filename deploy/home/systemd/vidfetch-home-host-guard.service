@@ -1,0 +1,12 @@
+[Unit]
+Description=VidFetch loopback access control
+Before=vidfetch-home-caddy.service vidfetch-home-web.service vidfetch-home-gateway.service vidfetch-home-relay.socket
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 /opt/vidfetch-home/kit/control.py net host-up
+ExecStop=/usr/bin/python3 /opt/vidfetch-home/kit/control.py net host-down
+
+[Install]
+WantedBy=multi-user.target

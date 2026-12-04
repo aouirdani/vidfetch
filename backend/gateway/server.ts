@@ -19,6 +19,7 @@ export function createGateway(options: {
   admitWork?:()=>Promise<void>;
   onTransferTiming?:(entry:TransferTiming)=>void;
   isDraining?:()=>boolean;
+  deploymentEngineHealth?: boolean;
   backendTicketMs?:number; isolationProfile?: "vidfetch-netns-v1" | "vidfetch-uid-nft-v1";
 }) {
   const target = new URL(options.backend);
@@ -137,7 +138,13 @@ export function createGateway(options: {
         const timestamp = String(req.headers["x-vidfetch-service-time"] ?? ""), nonce = String(req.headers["x-vidfetch-service-nonce"] ?? "");
         verifyServiceMac(options.key, Buffer.alloc(0), timestamp, nonce, String(req.headers["x-vidfetch-service-mac"] ?? ""));
         options.ledger.useProof("service", nonce);
-        json(res, 200, { ok: true, draining: options.isDraining?.() === true, active, waiting: queue?.size() ?? 0 }); return;
+        let engineReady: boolean | undefined;
+        if (options.deploymentEngineHealth) {
+          const health = await upstreamJson("/api/health", "GET", undefined, AbortSignal.timeout(900)).catch(() => undefined);
+          engineReady = health?.status === 200 && health.data.ok === true
+            && (health.data.engine as { isolationProfile?: string } | undefined)?.isolationProfile === "vidfetch-netns-v1";
+        }
+        json(res, 200, { ok: true, draining: options.isDraining?.() === true, active, waiting: queue?.size() ?? 0, engineReady }); return;
       }
       if (options.isDraining?.() && req.method === "POST" && ["/api/fetch-info", "/api/download"].includes(path)) throw new AccessError("BACKEND_UNAVAILABLE", 503);
       if(path==="/auth/admission"&&req.method==="POST"){

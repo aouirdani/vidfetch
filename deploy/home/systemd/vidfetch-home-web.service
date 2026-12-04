@@ -1,0 +1,41 @@
+[Unit]
+Description=VidFetch Next.js frontend on loopback
+BindsTo=vidfetch-home-host-guard.service
+After=vidfetch-home-host-guard.service
+
+[Service]
+User=vidfetch-home-web
+Group=vidfetch-home-web
+SupplementaryGroups=vidfetch-home-caddy
+WorkingDirectory=/opt/vidfetch-home/current/app
+EnvironmentFile=/etc/vidfetch-home/web.env
+Environment=NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3001 NEXT_TELEMETRY_DISABLED=1 VIDFETCH_HOME_ADMISSION_SOCKET=1
+ExecStart=/opt/vidfetch-home/tools/node --max-old-space-size=256 /opt/vidfetch-home/current/app/server.js
+StateDirectory=vidfetch-home-web
+StateDirectoryMode=0700
+CacheDirectory=vidfetch-home-web
+BindPaths=/var/cache/vidfetch-home-web:/opt/vidfetch-home/current/app/.next/cache
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+UMask=0077
+KillMode=control-group
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+TasksMax=96
+MemoryMax=768M
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

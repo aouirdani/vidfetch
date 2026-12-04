@@ -1,0 +1,16 @@
+[Unit]
+Description=Refresh and verify VidFetch isolation
+DefaultDependencies=no
+BindsTo=vidfetch-home-netns.service
+After=vidfetch-home-netns.service
+Before=shutdown.target
+Conflicts=shutdown.target
+
+[Timer]
+OnActiveSec=45s
+OnUnitInactiveSec=45s
+AccuracySec=1s
+Unit=vidfetch-home-verify.service
+
+[Install]
+WantedBy=multi-user.target

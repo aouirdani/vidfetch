@@ -1,0 +1,66 @@
+# Migration de VidFetch sur le ThinkCentre
+
+Le kit s'applique par phase après le « go » de l'éditeur. La branche de préparation n'active ni publication ni déploiement. La référence de départ est la release OVH 83f039a3b00c92daa6021454deb8d7d89aa4c006. Les trois empreintes figurent dans production-reference.json.
+
+## Construire et vérifier sur le poste de travail
+
+- Installer les dépendances du dépôt avec npm ci --ignore-scripts.
+- Exécuter bash deploy/home/check.sh avec Python 3.11+, Node 22 et ShellCheck. Sur un environnement Linux de test doté de nft, VIDFETCH_CHECK_NETLINK=1 ajoute la validation des règles par le noyau.
+- Construire les trois bundles de référence avec bash deploy/home/build-reference.sh build/home-reference. Le script utilise un checkout temporaire au commit de production et compare chaque empreinte.
+- Sur Linux x86_64 et Node 22, construire la release de la branche validée avec node deploy/home/build-release.mjs. Cette commande reprend le builder OVH pour le frontend et ajoute le bundle public-worker au manifeste. Créer l'archive depuis la racine du dossier de release et conserver son SHA-256. Une release de la branche est nécessaire pour le socket d'admission et le diagnostic de santé privé.
+- Les tests backend et passerelle utilisent des médias ou des sources de test. L'activation physique du macvlan, le contrôle des UID sur Ubuntu et les téléchargements de recette restent réservés aux phases prévues.
+
+## Périmètre et retour arrière
+
+L'exécution se fait depuis un checkout du kit, via SSH avec la clé et l'empreinte d'hôte déjà approuvées. Utiliser sudo -n et s'arrêter si sudo demande un mot de passe. Le kit prend une sauvegarde privée avant les changements, sous /var/lib/vidfetch-home/rollback. La sauvegarde phase 0 de chaque hôte reste disponible pour la restauration manuelle.
+
+Le point d'entrée est python3 deploy/home/control.py. Le même script est installé dans /opt/vidfetch-home/kit/control.py. Toutes les phases locales ci-dessous acceptent --dry-run et --rollback. La commande rollback-all déroule ces retours arrière en ordre inverse. À partir de la bascule publique, remettre d'abord le DNS vers OVH dans Cloudflare.
+
+Les opérations lisent avant et après l'état des unités et des conteneurs protégés, la route du tunnel Kitchen by Lola et le statut HTTP de Ghost sur 127.0.0.1:2368. La route est relevée dans la dernière configuration du connecteur ou par son fichier d'ingress local. Les valeurs d'authentification restent hors des rapports. Pour les étapes manuelles des phases 5, 7 et 8, encadrer l'opération avec les commandes services --save <fichier-root> et services --compare <fichier-root>. Un écart est signalé à l'éditeur. La politique de redémarrage de coolify-proxy appartient à Coolify.
+
+## Phase 2 · Installer à l'arrêt
+
+1. Vérifier la disponibilité des binaires root existants. Sous Ubuntu, prévoir Python 3.11+, iproute2, nft, iputils-arping, dig, curl et systemd-socket-proxyd. Les options --node, --yt-dlp, --ffmpeg, --caddy et --cloudflared permettent de sélectionner des binaires root vérifiés. La configuration a été validée avec Caddy 2.11. Le binaire cloudflared doit gérer --token-file (2025.4.0 ou ultérieur).
+2. Lancer phase2 --release <archive> --sha256 <somme> en dry-run, puis en mode normal après validation. L'ancienne préparation versionnée sur l'hôte est sauvegardée et ses unités inactives sont retirées. La phase 0 a constaté l'absence du namespace, de son veth et de vidfetch_ns_guard. Si l'un de ces objets a réapparu, inventorier son propriétaire avant de le retirer.
+3. Vérifier les UID système distincts, le garde de boucle locale et les trois services : Next sur 3001, passerelle sur 8789, Caddy sur 8080. Le moteur, le relais, le namespace, le macvlan et le tunnel dédié seront activés aux phases suivantes.
+
+Le garde autorise uniquement Caddy vers 3001 et 8789, la passerelle vers 18788, et le compte du tunnel dédié vers 8080. L'admission et le diagnostic privés de Next passent par un socket Unix de Caddy à accès de groupe. Caddy retire Authorization vers Next et conserve le Bearer nécessaire aux contrôles de la passerelle, comme sur OVH. Le Host et le schéma HTTPS sont transmis explicitement. Les routes de transfert sont limitées dans Caddy et contrôlées par la passerelle via Host, Origin, preuve et ticket.
+
+## Phase 3 · Activer et vérifier le réseau
+
+Demander au préalable la plage DHCP, les redirections de ports, l'UPnP et l'accès distant de la Bbox. Choisir avec l'éditeur une IPv4 fixe dans 192.168.1.0/24, hors DHCP. Lancer phase3 --address <IP> --dhcp-first <début> --dhcp-last <fin> --bbox-reviewed. Le kit vérifie le conflit d'adresses avant de lever le lien.
+
+Le namespace désactive IPv6, installe et relit les règles, puis configure le macvlan eno1. Linux exige un lien administrativement levé pour installer la route par défaut. Les règles bloquent encore tout trafic IP et ARP sur le lien jusqu'à la confirmation de la route et du voisin. Un échec abaisse immédiatement le lien. La passerelle Bbox a un voisin ARP permanent et le filtrage ARP limite les échanges à cette passerelle. Le moteur ne dispose que de TCP 80/443 vers IPv4 publiques, et de DNS TCP/UDP vers 1.1.1.1 et 8.8.8.8. Deux réponses HTTPS concordantes via eno1 servent à connaître l'adresse publique de la Bbox. Le minuteur bloque les adresses successives et vérifie l'empreinte et les compteurs d'isolation. Une vérification échouée coupe le lien et arrête le moteur. Seul le vérificateur écrit le profil vidfetch-netns-v1 après la suite complète.
+
+Le port 18788 est ouvert par systemd sur la boucle locale hôte. Le processus de relais reprend le descripteur dans le namespace, conserve seulement les variables d'activation de socket et atteint 127.0.0.1:8788. Le moteur lance yt-dlp avec --ignore-config et un environnement vide puis explicitement reconstruit.
+
+L'éditeur choisit le moment du reboot. Au démarrage, le moteur attend la vérification d'isolation. L'unité vidfetch-home-observe-boot.service relève le statut de coolify-proxy, les éventuelles écoutes génériques sur [::]:80/443 et 0.0.0.0:80/443, la route Kitchen by Lola, le statut Ghost local et la santé du moteur. Lire le résultat avec journalctl -b -u vidfetch-home-observe-boot.service. Toute réapparition de Traefik ou d'une écoute est signalée à l'éditeur.
+
+## Phase 4 · État, secrets et conformité
+
+- Lancer phase4 --ovh-identity <clé-SSH-autorisée-sur-le-ThinkCentre> depuis le ThinkCentre. SSH utilise l'empreinte d'hôte OVH connue et sudo -n côté OVH. Les trois fichiers d'environnement et une copie SQLite cohérente transitent de serveur à serveur. Pour un transfert préalablement déposé dans un fichier root privé, utiliser --archive <export>. Les fichiers d'origine restent en sauvegarde privée. Le runtime conserve les clés de signature et Turnstile et applique ses propres paramètres d'isolation.
+- L'audit SEO compare l'origine publique et Caddy via curl --resolve sous l'UID du tunnel dédié. Il exige exactement 154 URL, le même statut, les mêmes redirections, les mêmes champs SEO, le même périmètre AdSense 114/40 et les mêmes octets pour robots.txt, ads.txt et sitemap.xml. Un écart bloque la phase et restaure la configuration et la base précédentes.
+- Exécuter les contrôles négatifs de la passerelle côté recette locale. Les tests de la passerelle couvrent les refus pour origine différente, absence de preuve ou de cookie, et ticket consommé. Les contrôles automatisés de phase 1 utilisent des tickets de test et une base éphémère.
+
+## Phase 5 · Publication pull
+
+La configuration CI sera activée à cette phase. Le flux continue de déployer sur OVH et produit une seule archive maison Linux x86_64 de main avec SHA-256 et attestation actions/attest-build-provenance. Le ThinkCentre contrôle l'origine du workflow et de la branche dans l'attestation, vérifie les sommes, puis bascule le lien vers la release immuable. Rejouer l'audit local sur chaque promotion. Un écart rétablit le lien et relance les unités VidFetch concernées. Le minuteur, l'identité de lecture GitHub et la promotion automatisée sont activés à la phase 5. Aucun accès entrant de CI à la maison n'est requis.
+
+## Phase 6 · Recette
+
+1. Dans Cloudflare Zero Trust, créer un tunnel géré à distance réservé à VidFetch. Déposer le jeton dans un fichier root 0600, puis lancer phase6 --token-file <fichier-root>. Le service cloudflared-vidfetch charge le secret par les credentials de systemd.
+2. Protéger recette.vidfetch.app avec une application Cloudflare Access et une règle Allow limitée à l'e-mail de l'éditeur. Ajouter ce nom à la configuration Turnstile.
+3. Comme convenu pour l'ajout de recette uniquement, l'éditeur ajoute le nom d'hôte recette.vidfetch.app sur le tunnel VidFetch, type HTTP, service http://127.0.0.1:8080. Garder le Host d'origine. Le CNAME de recette vise <UUID-du-tunnel>.cfargotunnel.com, en mode proxifié. Les trois enregistrements publics existants attendent la phase 7. Le Caddy de recette envoie X-Robots-Tag noindex, nofollow.
+4. Tester MP4 et MP3, direct et popup, sur iPhone, Android et ordinateur. Comparer les journaux vidfetch_transfer_timing au même parcours OVH. Désactiver le déploiement de toute nouvelle promotion pendant une mesure si nécessaire via le contrôle de lancement prévu en phase 5.
+
+## Phase 7 · Bascule et retour DNS
+
+1. Prendre un instantané SEO depuis le poste de travail avec python3 deploy/home/seo.py --save-public build/home-seo-before.json. Relever dans DNS > Records le type, la cible, le proxy et le TTL des trois noms. La phase 0 a observé un A DNS uniquement (nuage gris) pour dl.vidfetch.app vers 15.235.127.165.
+2. Rétablir les origines de production du kit avec phase7. Dans le tableau de bord Zero Trust, ajouter les routes de ce **même tunnel dédié VidFetch** pour vidfetch.app, www.vidfetch.app et dl.vidfetch.app. Chacune vise http://127.0.0.1:8080, avec le Host d'origine. Désactiver le cache pour les routes de téléchargement et garder la politique d'accès de recette limitée à son propre nom.
+3. Dans DNS > Records, remplacer les enregistrements correspondants par des CNAME proxifiés vers <UUID-du-tunnel-dédié>.cfargotunnel.com. Si un enregistrement existant bloque la création par l'assistant, le retirer pendant la fenêtre après l'avoir relevé et réessayer aussitôt. Rétablir l'enregistrement d'origine si la création échoue. **dl.vidfetch.app doit avoir le nuage orange et pour cible le tunnel. Aucune adresse de la maison ne doit figurer dans ses enregistrements A, AAAA ou CNAME.**
+4. Exécuter python3 deploy/home/seo.py --public-against build/home-seo-before.json. Tester les téléchargements et surveiller une heure. Confirmer pour chacun des trois noms les en-têtes Cloudflare et que le tunnel dédié reçoit les requêtes. En cas d'écart, appliquer immédiatement le retour DNS.
+5. Pour le retour, rétablir les trois enregistrements exactement comme relevés avant bascule. En particulier, remettre dl.vidfetch.app en A DNS uniquement vers 15.235.127.165. Vérifier le retour avec le même audit public. OVH demeure la cible de secours pendant l'observation. Publier les mentions légales seulement après réception du texte et de l'adresse éventuelle validés par l'éditeur.
+
+## Phase 8 · Observation
+
+Surveiller le site, le tunnel dédié, la passerelle et le moteur. Vérifier l'isolation au quotidien et sauvegarder de manière chiffrée la configuration et SQLite. Après deux à trois semaines sans incident ni hausse des erreurs serveur Search Console, effectuer la dernière sauvegarde OVH et retirer son déploiement continu avec l'accord de l'éditeur.

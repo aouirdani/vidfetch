@@ -1,0 +1,10 @@
+[Unit]
+Description=Verify VidFetch isolation and current public address
+Requisite=vidfetch-home-netns.service
+After=vidfetch-home-netns.service
+OnFailure=vidfetch-home-fail-closed.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=50s
+ExecStart=/usr/bin/python3 /opt/vidfetch-home/kit/control.py net verify

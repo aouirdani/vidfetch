@@ -1,0 +1,6 @@
+[Unit]
+Description=Disconnect the VidFetch worker after an isolation failure
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/vidfetch-home/kit/control.py net cut

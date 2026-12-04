@@ -1,0 +1,47 @@
+[Unit]
+Description=VidFetch public worker in its network namespace
+BindsTo=vidfetch-home-netns.service vidfetch-home-host-guard.service
+Requires=vidfetch-home-verify.service
+After=vidfetch-home-netns.service vidfetch-home-host-guard.service vidfetch-home-verify.service
+StartLimitIntervalSec=180
+StartLimitBurst=3
+
+[Service]
+User=vidfetch-home-worker
+Group=vidfetch-home-worker
+NetworkNamespacePath=/run/netns/vidfetch-worker
+ExecStart=/usr/bin/env -i PATH=/opt/vidfetch-home/tools:/usr/bin:/bin HOME=/var/lib/vidfetch-home-worker LC_ALL=C YTDLP_PATH=/opt/vidfetch-home/tools/yt-dlp FFMPEG_PATH=/opt/vidfetch-home/tools/ffmpeg VIDFETCH_PUBLIC_WORKER_ENABLED=1 VIDFETCH_ISOLATION_PROFILE=/run/vidfetch-home/isolation.json VIDFETCH_PUBLIC_MAX_MIB=256 VIDFETCH_PUBLIC_MAX_MINUTES=30 /opt/vidfetch-home/tools/node --max-old-space-size=256 /opt/vidfetch-home/current/backend/vidfetch-public-worker.cjs
+StateDirectory=vidfetch-home-worker
+StateDirectoryMode=0700
+ReadOnlyPaths=/run/vidfetch-home/isolation.json
+BindReadOnlyPaths=/etc/vidfetch-home/resolv.conf:/etc/resolv.conf
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+UMask=0077
+KillMode=control-group
+RestrictAddressFamilies=AF_UNIX AF_INET
+CPUQuota=200%
+CPUWeight=25
+IOWeight=25
+TasksMax=128
+LimitNOFILE=1024
+MemoryAccounting=yes
+MemoryMax=2G
+Restart=on-failure
+RestartSec=15s
+TimeoutStopSec=30s
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,35 @@
+[Unit]
+Description=Dedicated VidFetch Cloudflare Tunnel
+BindsTo=vidfetch-home-caddy.service vidfetch-home-host-guard.service
+After=network-online.target vidfetch-home-caddy.service vidfetch-home-host-guard.service
+Wants=network-online.target
+
+[Service]
+User=vidfetch-home-tunnel
+Group=vidfetch-home-tunnel
+LoadCredential=tunnel-token:/etc/vidfetch-home/tunnel-token
+ExecStart=/opt/vidfetch-home/tools/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:21970 run --token-file %d/tunnel-token
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+UMask=0077
+KillMode=control-group
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+TasksMax=64
+MemoryMax=384M
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

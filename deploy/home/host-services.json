@@ -1,0 +1,8 @@
+{
+  "engineSocket": "/run/docker.sock",
+  "tunnelUnit": "cloudflared.service",
+  "ghostHostname": "kitchenbylola.com",
+  "ghostOrigin": "http://127.0.0.1:2368",
+  "traefik": "coolify-proxy",
+  "units": ["cloudflared.service", "docker.service", "tailscaled.service"]
+}

@@ -1,0 +1,188 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers 127.0.0.1:8080 {
+		protocols h1
+		trusted_proxies static 127.0.0.1/32
+		trusted_proxies_strict
+		client_ip_headers CF-Connecting-IP
+		max_header_size 16KB
+		timeouts {
+			read_header 10s
+			read_body 15s
+			idle 5m
+		}
+	}
+	log default {
+		format filter {
+			wrap json
+			fields {
+				request>uri delete
+				request>headers delete
+			}
+		}
+	}
+}
+
+(public_headers) {
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Cache-Control "private, no-store, max-age=0"
+		-Server
+		defer
+	}
+}
+
+(edge_only) {
+	@withoutEdge not header_regexp CF-Connecting-IP ^[0-9A-Fa-f:.]+$
+	handle @withoutEdge {
+		respond 403
+	}
+}
+
+(frontend) {
+	route {
+		request_body {
+			max_size 32KB
+		}
+		encode zstd gzip
+		reverse_proxy 127.0.0.1:3001 {
+			header_up Host {http.request.host}
+			header_up X-Forwarded-Proto https
+			header_up X-Forwarded-Host {http.request.host}
+			header_up X-Forwarded-For {client_ip}
+			header_up -Forwarded
+			header_up -Authorization
+			header_up -Proxy-Authorization
+			header_up -CF-Connecting-IP
+			header_up -X-Real-IP
+			transport http {
+				dial_timeout 3s
+				response_header_timeout 30s
+			}
+		}
+	}
+}
+
+(media) {
+	request_body {
+		max_size 8KB
+	}
+	reverse_proxy 127.0.0.1:8789 {
+		header_up Host {http.request.host}
+		header_up X-Forwarded-Proto https
+		header_up X-Forwarded-Host {http.request.host}
+		header_up X-Forwarded-For {client_ip}
+		header_up -Forwarded
+		header_up -Proxy-Authorization
+		header_up -CF-Connecting-IP
+		header_up -X-Real-IP
+		transport http {
+			dial_timeout 3s
+			response_header_timeout 240s
+		}
+	}
+}
+
+(site_routes) {
+	@noindex path /api/* /auth/* /download-helper /internal/* /server-status
+	header @noindex {
+		X-Robots-Tag "noindex, nofollow"
+		defer
+	}
+	@private path /auth/admission /auth/deployment /internal/* /server-status
+	handle @private {
+		respond 404
+	}
+	@transfer path /api/transfer/health /api/transfer/fetch-info /api/transfer/download /api/transfer/queue
+	handle @transfer {
+		import media
+	}
+}
+
+http://vidfetch.app:8080 {
+	bind 127.0.0.1
+	import public_headers
+	import edge_only
+	import site_routes
+	@legacy path /api/fetch-info /api/download /api/queue /auth/transfer /download-helper
+	handle @legacy {
+		header Content-Type application/json
+		respond "{\"ok\":false,\"code\":\"BACKEND_UNAVAILABLE\",\"error\":\"Use the configured download origin.\"}" 503
+	}
+	handle {
+		import frontend
+	}
+}
+
+http://www.vidfetch.app:8080 {
+	bind 127.0.0.1
+	import public_headers
+	import edge_only
+	handle {
+		route {
+			uri path_regexp /+$ ""
+			redir https://vidfetch.app{uri} 301
+		}
+	}
+}
+
+http://dl.vidfetch.app:8080 {
+	bind 127.0.0.1
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Robots-Tag "noindex, nofollow"
+		Cache-Control "private, no-store, max-age=0"
+		-Server
+		defer
+	}
+	import edge_only
+	@download path /api/fetch-info /api/download /api/queue /auth/transfer /download-helper
+	handle @download {
+		import media
+	}
+	handle {
+		respond 404
+	}
+}
+
+http://recette.vidfetch.app:8080 {
+	bind 127.0.0.1
+	import public_headers
+	header X-Robots-Tag "noindex, nofollow"
+	import edge_only
+	import site_routes
+	@popup path /api/fetch-info /api/download /api/queue /auth/transfer /download-helper
+	handle @popup {
+		import media
+	}
+	handle {
+		import frontend
+	}
+}
+
+http:// {
+	bind unix//run/vidfetch-home-caddy/admission.sock|0660
+	@privateAdmission {
+		host dl.vidfetch.app recette.vidfetch.app
+		path /auth/admission /auth/deployment
+	}
+	handle @privateAdmission {
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy 127.0.0.1:8789 {
+			header_up Host {http.request.host}
+			header_up X-Forwarded-Proto https
+			header_up X-Forwarded-Host {http.request.host}
+			header_up X-Forwarded-For 127.0.0.1
+			header_up -Authorization
+		}
+	}
+	handle {
+		respond 404
+	}
+}

@@ -23,5 +23,7 @@ function engineReady(): Promise<boolean> {
 /** Frontend remains usable when downloads are unavailable; probes stay internal. */
 export async function healthGET() {
   const config = mediaConfiguration();
-  return Response.json({ ok: true, service: "VidFetch", frontend: { ready: true }, release: release(), downloads: { available: !!config && await engineReady() && await internalGatewayReady(config.gatewayOrigin, config.key) } }, { headers: { "Cache-Control": "no-store" } });
+  const ready = !!config && (process.env.VIDFETCH_HOME_ADMISSION_SOCKET === "1" || await engineReady())
+    && await internalGatewayReady(config.gatewayOrigin, config.key);
+  return Response.json({ ok: true, service: "VidFetch", frontend: { ready: true }, release: release(), downloads: { available: ready } }, { headers: { "Cache-Control": "no-store" } });
 }
