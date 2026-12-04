@@ -3,6 +3,8 @@
   "tunnelUnit": "cloudflared.service",
   "ghostHostname": "kitchenbylola.com",
   "ghostOrigin": "http://127.0.0.1:2368",
+  "coolifyOrigin": "http://100.98.226.72:8000",
+  "beszelOrigin": "http://127.0.0.1:8090",
   "traefik": "coolify-proxy",
   "units": ["cloudflared.service", "docker.service", "tailscaled.service"]
 }

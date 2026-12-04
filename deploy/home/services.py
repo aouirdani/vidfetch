@@ -106,17 +106,27 @@ def reboot_observation():
         print("Écart à examiner avec l’éditeur.")
 
 
+def container_state(entries):
+    return {"/".join(sorted(item["Names"])): [item["Id"], item["State"],
+                                             sorted(item["Ports"], key=lambda port: json.dumps(port, sort_keys=True))]
+            for item in entries}
+
+
+def http_status(origin, *options):
+    return output("curl", "--silent", "--noproxy", "*", "--max-time", "5", "--output", "/dev/null",
+                  "--write-out", "%{http_code}", *options, origin + "/", check=False).strip()
+
+
 def snapshot():
     protected = {unit: output("systemctl", "show", unit, "--property=ActiveState,MainPID", "--value").splitlines()
                  for unit in SETTINGS["units"]}
-    entries = engine_get("/containers/json?all=1")
-    containers = {"/".join(item["Names"]): [item["Id"], item["State"], item["Ports"]] for item in entries}
+    containers = container_state(engine_get("/containers/json?all=1"))
     route = kitchen_route()
-    ghost = output("curl", "--silent", "--noproxy", "*", "--max-time", "5", "--output", "/dev/null",
-                   "--write-out", "%{http_code}", "--header", "Host: " + SETTINGS["ghostHostname"],
-                   "--header", "X-Forwarded-Proto: https", SETTINGS["ghostOrigin"] + "/").strip()
+    ghost = http_status(SETTINGS["ghostOrigin"], "--header", "Host: " + SETTINGS["ghostHostname"],
+                        "--header", "X-Forwarded-Proto: https")
     require(bool(re.fullmatch(r"[23][0-9][0-9]", ghost)), "Ghost local ne répond pas avec un statut 2xx/3xx")
-    return {"units": protected, "containers": containers, "kitchen_route": route, "ghost_http": ghost}
+    return {"units": protected, "containers": containers, "kitchen_route": route, "ghost_http": ghost,
+            "coolify_http": http_status(SETTINGS["coolifyOrigin"]), "beszel_http": http_status(SETTINGS["beszelOrigin"])}
 
 
 def intact(before):

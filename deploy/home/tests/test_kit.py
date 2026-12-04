@@ -71,6 +71,7 @@ class KitTests(unittest.TestCase):
         for network in isolation.RESERVED:
             self.assertIn(network, rules)
         host = isolation.host_rules(UIDS)
+        self.assertEqual(host.count('oifname "lo" ip daddr 127.0.0.1 tcp dport'), 3)
         for clause in ("{ 3001, 8789 } meta skuid != 991", "18788 meta skuid != 992", "8080 meta skuid != 993"):
             self.assertIn(clause, host)
 
@@ -156,6 +157,14 @@ class KitTests(unittest.TestCase):
             "LISTEN 0 128 0.0.0.0:80 0.0.0.0:*\n", "LISTEN 0 128 [::]:443 [::]:*\n",
         ]):
             self.assertEqual(services.wildcard_ports(), ["IPv4:80", "IPv6:443"])
+
+    def test_container_comparison_ignores_entry_order_but_checks_the_ports(self):
+        ports = [{"PublicPort": 6001}, {"PublicPort": 8000, "PrivatePort": 8080}]
+        entry = {"Names": ["/proxy", "/alias"], "Id": "synthetic", "State": "exited", "Ports": ports}
+        observed = {**entry, "Names": list(reversed(entry["Names"])), "Ports": list(reversed(ports))}
+        self.assertEqual(services.container_state([entry]), services.container_state([observed]))
+        observed["Ports"] = ports[:1]
+        self.assertNotEqual(services.container_state([entry]), services.container_state([observed]))
 
     def test_boot_observation_reports_listeners_when_container_api_is_not_ready(self):
         report = io.StringIO()

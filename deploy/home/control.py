@@ -133,7 +133,7 @@ def await_frontend(expected, require_downloads=False):
     raise KitError("Le frontend ou ses dépendances ne sont pas prêts")
 
 
-def install(args):
+def install(args, protected):
     if completed("phase2"):
         require((BASE / "current").is_symlink(), "Lien de release manquant")
         isolation.host_check()
@@ -187,6 +187,7 @@ def install(args):
         await_frontend(release.name)
         require(not isolation.NS_FILE.exists() and command("systemctl", "is-active", "--quiet", WORKER, check=False).returncode != 0,
                 "Moteur ou namespace démarré prématurément")
+        services.intact(protected)
         finish("phase2")
     except BaseException:
         rollback_install()
@@ -452,7 +453,7 @@ def main():
         compare()
         return
     STATE.mkdir(mode=0o700, exist_ok=True)
-    actions = {"phase2": install, "phase3": activate_network, "phase4": receive_state,
+    actions = {"phase3": activate_network, "phase4": receive_state,
                "phase6": origin_change, "phase7": origin_change}
     rollbacks = {"phase2": rollback_install, "phase3": rollback_network, "phase4": rollback_state,
                  "phase6": lambda: rollback_origin("phase6"), "phase7": lambda: rollback_origin("phase7")}
@@ -464,6 +465,8 @@ def main():
                     rollbacks[stage]()
             elif args.rollback:
                 rollbacks[operation]()
+            elif operation == "phase2":
+                install(args, before)
             else:
                 actions[operation](args)
         finally:

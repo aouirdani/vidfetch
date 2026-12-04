@@ -60,7 +60,7 @@ def host_rules(uid):
     rules = []
     for role, ports in PORTS.items():
         ports_text = str(ports[0]) if len(ports) == 1 else "{ " + ", ".join(map(str, ports)) + " }"
-        rules.append(f'  oifname "lo" tcp dport {ports_text} meta skuid != {uid[role]} counter reject with tcp reset')
+        rules.append(f'  oifname "lo" ip daddr 127.0.0.1 tcp dport {ports_text} meta skuid != {uid[role]} counter reject with tcp reset')
     return (
         f"table inet {HOST_TABLE} {{\n chain output {{\n"
         "  type filter hook output priority -5; policy accept;\n"
