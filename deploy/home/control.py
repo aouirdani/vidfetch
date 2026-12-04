@@ -167,7 +167,7 @@ def install(args):
         atomic(BASE / "kit" / "adsense-reference.json",
                (repo / "tests/fixtures/adsense-production-20261117.json").read_bytes(), 0o644)
         for name, path in tool_files.items():
-            (BASE / "tools" / name).symlink_to(path)
+            command("install", "-m", "0755", "--", path, BASE / "tools" / name)
         for account in ACCOUNTS.values():
             command("useradd", "--system", "--user-group", "--no-create-home", "--shell", "/usr/sbin/nologin", account)
             with (saved / "accounts").open("a") as file:

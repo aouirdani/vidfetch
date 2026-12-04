@@ -20,7 +20,7 @@ Les opérations lisent avant et après l'état des unités et des conteneurs pro
 
 ## Phase 2 · Installer à l'arrêt
 
-1. Vérifier la disponibilité des binaires root existants. Sous Ubuntu, prévoir Python 3.11+, iproute2, nft, iputils-arping, dig, curl et systemd-socket-proxyd. Les options --node, --yt-dlp, --ffmpeg, --caddy et --cloudflared permettent de sélectionner des binaires root vérifiés. La configuration a été validée avec Caddy 2.11. Le binaire cloudflared doit gérer --token-file (2025.4.0 ou ultérieur).
+1. Vérifier la disponibilité des binaires root existants. Sous Ubuntu, prévoir Python 3.11+, iproute2, nft, dig, curl et systemd-socket-proxyd. iputils-arping est nécessaire à partir de la phase 3. Les options --node, --yt-dlp, --ffmpeg, --caddy et --cloudflared sélectionnent les exécutables root à copier dans le répertoire d'outils dédié. La configuration a été validée avec Caddy 2.11. Le binaire cloudflared doit gérer --token-file (2025.4.0 ou ultérieur).
 2. Lancer phase2 --release <archive> --sha256 <somme> en dry-run, puis en mode normal après validation. L'ancienne préparation versionnée sur l'hôte est sauvegardée et ses unités inactives sont retirées. La phase 0 a constaté l'absence du namespace, de son veth et de vidfetch_ns_guard. Si l'un de ces objets a réapparu, inventorier son propriétaire avant de le retirer.
 3. Vérifier les UID système distincts, le garde de boucle locale et les trois services : Next sur 3001, passerelle sur 8789, Caddy sur 8080. Le moteur, le relais, le namespace, le macvlan et le tunnel dédié seront activés aux phases suivantes.
 
