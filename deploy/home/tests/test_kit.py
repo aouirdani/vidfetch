@@ -126,6 +126,14 @@ class KitTests(unittest.TestCase):
         ]):
             self.assertEqual(services.wildcard_ports(), ["IPv4:80", "IPv6:443"])
 
+    def test_boot_observation_reports_listeners_when_container_api_is_not_ready(self):
+        report = io.StringIO()
+        with patch.object(services, "engine_get", side_effect=OSError), \
+                patch.object(services, "wildcard_ports", return_value=["IPv6:443"]), patch("sys.stdout", report):
+            services.reboot_observation()
+        self.assertIn("indisponible", report.getvalue())
+        self.assertIn("IPv6:443", report.getvalue())
+
     def test_existing_tunnel_route_parsing_handles_encoded_configuration(self):
         config = {"ingress": [{"hostname": "kitchenbylola.com", "service": "http://127.0.0.1:2368"}]}
         log = "Updated to new configuration config=" + json.dumps(json.dumps(config)) + " version=1"

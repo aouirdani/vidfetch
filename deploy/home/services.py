@@ -95,11 +95,14 @@ def wildcard_ports():
 
 
 def reboot_observation():
-    container = engine_get(f"/containers/{SETTINGS['traefik']}/json")
-    state = container["State"]["Status"]
     listens = wildcard_ports()
+    try:
+        containers = engine_get("/containers/json?all=1")
+        state = next((entry["State"] for entry in containers if "/" + SETTINGS["traefik"] in entry["Names"]), "absent")
+    except (KitError, OSError):
+        state = "indisponible"
     print(f"Traefik après redémarrage : {state}. Écoutes génériques 80/443 : {', '.join(listens) or 'aucune'}.")
-    if state == "running" or listens:
+    if state != "exited" or listens:
         print("Écart à examiner avec l’éditeur.")
 
 

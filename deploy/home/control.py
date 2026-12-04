@@ -371,7 +371,6 @@ def rollback_origin(stage):
 
 
 def observe_boot():
-    services.reboot_observation()
     before = load(backups("phase3") / "protected.json")
     for _ in range(15):
         try:
@@ -380,10 +379,12 @@ def observe_boot():
                     and current["kitchen_route"] == before["kitchen_route"], "Route Kitchen by Lola ou statut Ghost modifié")
             print("Route Kitchen by Lola vérifiée, Ghost local HTTP " + current["ghost_http"])
             break
-        except KitError:
+        except (KitError, OSError):
             time.sleep(3)
     else:
+        services.reboot_observation()
         raise KitError("Vérification des services après redémarrage incomplète")
+    services.reboot_observation()
     engine_health()
 
 
