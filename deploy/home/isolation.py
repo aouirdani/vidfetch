@@ -23,6 +23,7 @@ NS_TABLE = "vidfetch_ns_policy"
 ARP_TABLE = "vidfetch_ns_arp"
 HOST_TABLE = "vidfetch_host_guard"
 READY_LINK = "ready_link"
+NAMESPACE_RULE_COUNT = 16
 NS_FILE = Path("/run/netns") / NS
 PROFILE = RUN / "isolation.json"
 NETWORK = RUN / "network.json"
@@ -79,12 +80,14 @@ def namespace_rules(uid, local, public):
  counter deny_other {{ }}
  chain input {{
   type filter hook input priority 0; policy drop;
+  ct state invalid drop
   meta nfproto ipv6 drop
   iifname "lo" accept
   iifname @{READY_LINK} ct state established,related accept
  }}
  chain output {{
   type filter hook output priority 0; policy drop;
+  ct state invalid drop
   meta nfproto ipv6 counter name deny_other drop
   oifname "lo" ip daddr 127.0.0.1 meta skuid {relay} tcp dport 8788 accept
   oifname "lo" ip saddr 127.0.0.1 ip daddr 127.0.0.1 meta skuid {worker} tcp sport 8788 ct state established accept
@@ -233,7 +236,7 @@ def prepare():
         nft("--check", "-f", "-", in_ns=True, input=rules)
         nft("-f", "-", in_ns=True, input=rules)
         active = ns_ruleset()
-        require(sum("rule" in rule for rule in active) == 14, "Règles du namespace incomplètes")
+        require(sum("rule" in rule for rule in active) == NAMESPACE_RULE_COUNT, "Règles du namespace incomplètes")
         save(NETWORK, {"inode": inode, "rules": fingerprint(active), "public": [public], "settings": settings})
         # The interface is created in the filtered namespace and remains down during setup.
         command("arping", "-D", "-I", PARENT, "-c", "2", "-w", "4", local, timeout=5)
@@ -320,7 +323,7 @@ def check_egress(public):
         ("worker", "tcp", "127.0.0.1", 8000, "deny_reserved"),
         ("worker", "tcp", public, 443, "deny_box"),
         ("worker", "udp", RESOLVERS[0], 123, "deny_other"),
-        ("worker", "udp", "9.9.9.9", 53, "deny_other"),
+        ("worker", "dns-udp", "9.9.9.9", 53, "deny_other"),
         ("worker", "tcp", "9.9.9.9", 53, "deny_other"),
     ]
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:

@@ -1,6 +1,8 @@
 import io
 import json
 import os
+import socket
+import struct
 import subprocess
 import sys
 import tarfile
@@ -14,6 +16,7 @@ sys.path.insert(0, str(HOME_KIT))
 
 import isolation
 import migrate
+import probe
 import services
 from common import KitError
 from release import unpack_release, sha256
@@ -52,6 +55,10 @@ class KitTests(unittest.TestCase):
         rules = isolation.namespace_rules(UIDS, "192.168.1.50", "8.8.4.4")
         self.assertEqual(rules.count("policy drop;"), 4)
         self.assertIn("meta nfproto ipv6 counter name deny_other drop", rules)
+        for chain in ("input", "output"):
+            self.assertIn(f"chain {chain} {{\n  type filter hook {chain} priority 0; policy drop;\n  ct state invalid drop", rules)
+        self.assertEqual(rules.count("ct state invalid drop"), 2)
+        self.assertEqual(isolation.NAMESPACE_RULE_COUNT, 16)
         self.assertLess(rules.index("ip daddr @reserved"), rules.index("tcp dport { 80, 443 }"))
         self.assertLess(rules.index("ip daddr @box_public"), rules.index("tcp dport { 80, 443 }"))
         self.assertIn('oifname "lo" ip daddr 127.0.0.1 meta skuid 995 tcp dport 8788 accept', rules)
@@ -66,6 +73,30 @@ class KitTests(unittest.TestCase):
         host = isolation.host_rules(UIDS)
         for clause in ("{ 3001, 8789 } meta skuid != 991", "18788 meta skuid != 992", "8080 meta skuid != 993"):
             self.assertIn(clause, host)
+
+    def test_denied_dns_probe_sends_a_wire_query_and_rejects_any_reply(self):
+        with patch.object(probe.socket, "socket") as opened:
+            connection = opened.return_value.__enter__.return_value
+            connection.recv.side_effect = socket.timeout
+            self.assertTrue(probe.denied("dns-udp", "9.9.9.9", 53))
+            connection.connect.assert_called_once_with(("9.9.9.9", 53))
+            question = connection.send.call_args.args[0]
+            self.assertEqual(struct.unpack_from("!6H", question)[1:], (0x0100, 1, 0, 0, 0))
+            self.assertEqual(question[12:], b"\x03www\x06tiktok\x03com\x00\x00\x01\x00\x01")
+            connection.recv.side_effect = None
+            connection.recv.return_value = b"unexpected reply"
+            self.assertFalse(probe.denied("dns-udp", "9.9.9.9", 53))
+
+    def test_egress_check_uses_dns_query_for_the_unapproved_udp_resolver(self):
+        addresses = [{"addr_info": [{"local": "192.168.1.160"}]}]
+        reply = subprocess.CompletedProcess([], 0, "200")
+        with patch.object(isolation, "output", return_value=json.dumps(addresses)), \
+                patch.object(isolation, "dns", return_value="93.184.215.14"), \
+                patch.object(isolation, "counter", side_effect=[0, 7, 0, 1, 0, 4]), \
+                patch.object(isolation, "as_role", return_value=reply) as as_role:
+            isolation.check_egress("8.8.4.4")
+        as_role.assert_any_call("worker", "/usr/bin/python3", isolation.BASE / "kit" / "probe.py",
+                                "dns-udp", "9.9.9.9", 53, timeout=4)
 
     def test_fingerprints_ignore_counters_but_detect_rule_changes(self):
         live = [{"counter": {"name": "deny_reserved", "packets": 1, "bytes": 20}},
@@ -182,6 +213,11 @@ class KitTests(unittest.TestCase):
         self.assertIn("NetworkNamespacePath=/run/netns/vidfetch-worker", worker)
         self.assertIn("VIDFETCH_PUBLIC_MAX_MIB=256 VIDFETCH_PUBLIC_MAX_MINUTES=30", worker)
         self.assertIn("MemoryMax=2G", worker)
+        for name in ("worker", "relay"):
+            unit = (HOME_KIT / f"systemd/vidfetch-home-{name}.service").read_text().splitlines()
+            for setting in ("RestrictNamespaces=yes", "SystemCallArchitectures=native", "ProtectHostname=yes",
+                            "ProtectClock=yes", "ProtectProc=invisible", "ProcSubset=pid"):
+                self.assertIn(setting, unit)
         for name in ("vidfetch-home-relay.socket", "vidfetch-home-verify.timer"):
             unit = (HOME_KIT / "systemd" / name).read_text()
             self.assertIn("DefaultDependencies=no", unit)
