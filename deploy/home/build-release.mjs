@@ -32,12 +32,18 @@ if (fromOvh) {
   node(["scripts/ovh/build-release.mjs", out], { ...process.env, VIDFETCH_RELEASE: commit });
 }
 const worker = "backend/vidfetch-public-worker.cjs";
+const gateway = "backend/vidfetch-gateway.cjs";
+await unlink(join(out, gateway));
+node(["backend/gateway/build.mjs", join(out, gateway), "--home"]);
 node(["backend/public-worker/build.mjs", join(out, worker)]);
+node(["--check", join(out, gateway)]);
 node(["--check", join(out, worker)]);
 const manifestPath = join(out, "manifest.json");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 await unlink(join(out, "backend/vidfetch-ovh.cjs"));
 delete manifest.files["backend/vidfetch-ovh.cjs"];
-manifest.files[worker] = createHash("sha256").update(await readFile(join(out, worker))).digest("hex");
+for (const file of [gateway, worker]) {
+  manifest.files[file] = createHash("sha256").update(await readFile(join(out, file))).digest("hex");
+}
 await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 console.log("Release maison : " + out);

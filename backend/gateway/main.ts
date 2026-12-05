@@ -34,7 +34,6 @@ const app = createGateway({ origin, sites: sites as string[], key: serviceKey(pr
     estimateMs:bounded("VIDFETCH_QUEUE_ESTIMATE_SECONDS",90,1,300)*1000,
   }:undefined,
   isolationProfile:isolationMode==="uid-nft"?"vidfetch-uid-nft-v1":"vidfetch-netns-v1",
-  deploymentEngineHealth: isolationMode === "netns" && process.env.VIDFETCH_HOME_ENGINE_HEALTH === "1",
   ledger: new GatewayLedger(file), requireIsolation: true });
 app.server.listen(8789, "127.0.0.1", () => console.log("[vidfetch] authenticated gateway listening on loopback"));
 app.server.on("error", () => { console.error("[vidfetch] gateway listener failed"); void app.shutdown(); process.exitCode=1; });

@@ -1,0 +1,93 @@
+diff --git a/backend/gateway/main.ts b/backend/gateway/main.ts
+index f2864e2..6f83f6b 100644
+--- a/backend/gateway/main.ts
++++ b/backend/gateway/main.ts
+@@ -34,6 +34,7 @@ const app = createGateway({ origin, sites: sites as string[], key: serviceKey(pr
+     estimateMs:bounded("VIDFETCH_QUEUE_ESTIMATE_SECONDS",90,1,300)*1000,
+   }:undefined,
+   isolationProfile:isolationMode==="uid-nft"?"vidfetch-uid-nft-v1":"vidfetch-netns-v1",
++  deploymentEngineHealth: isolationMode === "netns" && process.env.VIDFETCH_HOME_ENGINE_HEALTH === "1",
+   ledger: new GatewayLedger(file), requireIsolation: true });
+ app.server.listen(8789, "127.0.0.1", () => console.log("[vidfetch] authenticated gateway listening on loopback"));
+ app.server.on("error", () => { console.error("[vidfetch] gateway listener failed"); void app.shutdown(); process.exitCode=1; });
+diff --git a/backend/gateway/server.ts b/backend/gateway/server.ts
+index 822f52b..b1d50fc 100644
+--- a/backend/gateway/server.ts
++++ b/backend/gateway/server.ts
+@@ -19,6 +19,7 @@ export function createGateway(options: {
+   admitWork?:()=>Promise<void>;
+   onTransferTiming?:(entry:TransferTiming)=>void;
+   isDraining?:()=>boolean;
++  deploymentEngineHealth?: boolean;
+   backendTicketMs?:number; isolationProfile?: "vidfetch-netns-v1" | "vidfetch-uid-nft-v1";
+ }) {
+   const target = new URL(options.backend);
+@@ -137,7 +138,13 @@ export function createGateway(options: {
+         const timestamp = String(req.headers["x-vidfetch-service-time"] ?? ""), nonce = String(req.headers["x-vidfetch-service-nonce"] ?? "");
+         verifyServiceMac(options.key, Buffer.alloc(0), timestamp, nonce, String(req.headers["x-vidfetch-service-mac"] ?? ""));
+         options.ledger.useProof("service", nonce);
+-        json(res, 200, { ok: true, draining: options.isDraining?.() === true, active, waiting: queue?.size() ?? 0 }); return;
++        let engineReady: boolean | undefined;
++        if (options.deploymentEngineHealth) {
++          const health = await upstreamJson("/api/health", "GET", undefined, AbortSignal.timeout(900)).catch(() => undefined);
++          engineReady = health?.status === 200 && health.data.ok === true
++            && (health.data.engine as { isolationProfile?: string } | undefined)?.isolationProfile === "vidfetch-netns-v1";
++        }
++        json(res, 200, { ok: true, draining: options.isDraining?.() === true, active, waiting: queue?.size() ?? 0, engineReady }); return;
+       }
+       if (options.isDraining?.() && req.method === "POST" && ["/api/fetch-info", "/api/download"].includes(path)) throw new AccessError("BACKEND_UNAVAILABLE", 503);
+       if(path==="/auth/admission"&&req.method==="POST"){
+diff --git a/backend/gateway/tests.test.ts b/backend/gateway/tests.test.ts
+index 4586332..e64ec1d 100644
+--- a/backend/gateway/tests.test.ts
++++ b/backend/gateway/tests.test.ts
+@@ -121,6 +121,49 @@ test("deployment diagnostics require service authentication and drain refuses ne
+   } finally { await gateway.shutdown(); }
+ });
+
++test("home deployment diagnostics require a ready netns worker", async () => {
++  const secret = randomBytes(32), origin = "https://dl.vidfetch.app";
++  const folder = await mkdtemp(resolve("backend/artifacts/home-health-"));
++  const ledger = new GatewayLedger(resolve(folder, "quota.sqlite"));
++  let isolationProfile = "vidfetch-uid-nft-v1";
++  const engine = createServer((_req, res) => res.end(JSON.stringify({ ok: true, engine: { isolationProfile } })));
++  engine.listen(0, "127.0.0.1"); await once(engine, "listening");
++  const engineAddress = engine.address(); assert(engineAddress && typeof engineAddress !== "string");
++  const gateway = createGateway({ origin, sites: ["https://vidfetch.app"], key: secret, ledger,
++    backend: `http://127.0.0.1:${engineAddress.port}`, deploymentEngineHealth: true });
++  gateway.server.listen(0, "127.0.0.1"); await once(gateway.server, "listening");
++  const address = gateway.server.address(); assert(address && typeof address !== "string");
++  const check = () => {
++    const timestamp = String(Date.now()), nonce = randomUUID();
++    return new Promise<Response>((resolve, reject) => {
++      const request = httpRequest(`http://127.0.0.1:${address.port}/auth/deployment`, { headers: {
++        Host: "dl.vidfetch.app", "X-Forwarded-Proto": "https", "X-Forwarded-For": "127.0.0.1",
++        "X-VidFetch-Service-Time": timestamp, "X-VidFetch-Service-Nonce": nonce,
++        "X-VidFetch-Service-MAC": serviceMac(secret, "", timestamp, nonce),
++      } }, result => {
++        const chunks: Buffer[] = [];
++        result.on("data", chunk => chunks.push(chunk));
++        result.on("end", () => resolve(new Response(Buffer.concat(chunks), { status: result.statusCode })));
++      });
++      request.on("error", reject); request.end();
++    });
++  };
++  try {
++    const wrong = await check();
++    assert.equal(wrong.status, 200);
++    assert.equal((await wrong.json()).engineReady, false);
++    isolationProfile = "vidfetch-netns-v1";
++    assert.equal((await (await check()).json()).engineReady, true);
++    engine.closeAllConnections();
++    await new Promise<void>(resolve => engine.close(() => resolve()));
++    assert.equal((await (await check()).json()).engineReady, false);
++  } finally {
++    await gateway.shutdown();
++    engine.closeAllConnections();
++    if (engine.listening) await new Promise<void>(resolve => engine.close(() => resolve()));
++  }
++});
++
+ // The exact anonymous requests verify-outsider.sh --public-dl sends to dl.vidfetch.app, against the gateway configured as
+ // in production (reverse proxy, queue, uid-nft isolation): each is refused by the gateway itself with the code that
+ // script checks, and the engine behind it receives nothing at all.

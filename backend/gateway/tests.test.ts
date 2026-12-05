@@ -121,49 +121,6 @@ test("deployment diagnostics require service authentication and drain refuses ne
   } finally { await gateway.shutdown(); }
 });
 
-test("home deployment diagnostics require a ready netns worker", async () => {
-  const secret = randomBytes(32), origin = "https://dl.vidfetch.app";
-  const folder = await mkdtemp(resolve("backend/artifacts/home-health-"));
-  const ledger = new GatewayLedger(resolve(folder, "quota.sqlite"));
-  let isolationProfile = "vidfetch-uid-nft-v1";
-  const engine = createServer((_req, res) => res.end(JSON.stringify({ ok: true, engine: { isolationProfile } })));
-  engine.listen(0, "127.0.0.1"); await once(engine, "listening");
-  const engineAddress = engine.address(); assert(engineAddress && typeof engineAddress !== "string");
-  const gateway = createGateway({ origin, sites: ["https://vidfetch.app"], key: secret, ledger,
-    backend: `http://127.0.0.1:${engineAddress.port}`, deploymentEngineHealth: true });
-  gateway.server.listen(0, "127.0.0.1"); await once(gateway.server, "listening");
-  const address = gateway.server.address(); assert(address && typeof address !== "string");
-  const check = () => {
-    const timestamp = String(Date.now()), nonce = randomUUID();
-    return new Promise<Response>((resolve, reject) => {
-      const request = httpRequest(`http://127.0.0.1:${address.port}/auth/deployment`, { headers: {
-        Host: "dl.vidfetch.app", "X-Forwarded-Proto": "https", "X-Forwarded-For": "127.0.0.1",
-        "X-VidFetch-Service-Time": timestamp, "X-VidFetch-Service-Nonce": nonce,
-        "X-VidFetch-Service-MAC": serviceMac(secret, "", timestamp, nonce),
-      } }, result => {
-        const chunks: Buffer[] = [];
-        result.on("data", chunk => chunks.push(chunk));
-        result.on("end", () => resolve(new Response(Buffer.concat(chunks), { status: result.statusCode })));
-      });
-      request.on("error", reject); request.end();
-    });
-  };
-  try {
-    const wrong = await check();
-    assert.equal(wrong.status, 200);
-    assert.equal((await wrong.json()).engineReady, false);
-    isolationProfile = "vidfetch-netns-v1";
-    assert.equal((await (await check()).json()).engineReady, true);
-    engine.closeAllConnections();
-    await new Promise<void>(resolve => engine.close(() => resolve()));
-    assert.equal((await (await check()).json()).engineReady, false);
-  } finally {
-    await gateway.shutdown();
-    engine.closeAllConnections();
-    if (engine.listening) await new Promise<void>(resolve => engine.close(() => resolve()));
-  }
-});
-
 // The exact anonymous requests verify-outsider.sh --public-dl sends to dl.vidfetch.app, against the gateway configured as
 // in production (reverse proxy, queue, uid-nft isolation): each is refused by the gateway itself with the code that
 // script checks, and the engine behind it receives nothing at all.

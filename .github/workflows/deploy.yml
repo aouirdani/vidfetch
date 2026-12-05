@@ -63,8 +63,9 @@ jobs:
         run: |
           sh scripts/ovh/deploy.sh
           python3 scripts/release/public_contract.py --snapshot build/preflight/production.json --subset --release-from-snapshot
-      - name: Package the exact validated frontend and gateway with the isolated home worker
+      - name: Package the validated frontend with the isolated home worker and gateway
         run: |
+          node backend/gateway/run-tests.mjs --home
           node deploy/home/build-release.mjs --from-ovh "$VIDFETCH_RELEASE_DIR"
           tar -czf "build/vidfetch-home-${GITHUB_SHA}.tgz" -C "build/home-releases/${GITHUB_SHA}" .
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

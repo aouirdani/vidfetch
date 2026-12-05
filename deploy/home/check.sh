@@ -10,5 +10,5 @@ if [[ ${VIDFETCH_CHECK_PROC:-0} == 1 ]]; then
   bash deploy/home/tests/check-proc.sh
 fi
 node backend/tests/run.mjs
-node backend/gateway/run-tests.mjs
+node backend/gateway/run-tests.mjs --home
 node_modules/.bin/tsx --test --test-concurrency=1 tests/ovh-admission.test.ts tests/ovh-ready-dependencies.test.ts
