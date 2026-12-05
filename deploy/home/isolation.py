@@ -4,6 +4,7 @@ import concurrent.futures
 import hashlib
 import ipaddress
 import json
+import os
 import pwd
 import re
 import time
@@ -152,6 +153,9 @@ def host_check():
 
 def host_up():
     RUN.mkdir(mode=0o755, exist_ok=True)
+    require(not RUN.is_symlink() and RUN.stat().st_uid == os.geteuid(), "Répertoire runtime VidFetch inattendu")
+    # The worker must be able to traverse the directory to read the public profile.
+    RUN.chmod(0o755)
     guard = host_rules(identities())
     transaction = f"add table inet {HOST_TABLE}\ndelete table inet {HOST_TABLE}\n" + guard
     nft("--check", "-f", "-", input=transaction)

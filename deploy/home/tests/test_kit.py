@@ -2,6 +2,7 @@ import io
 import json
 import os
 import socket
+import stat
 import struct
 import subprocess
 import sys
@@ -50,6 +51,22 @@ class KitTests(unittest.TestCase):
         for address in ("192.168.1.160", "192.168.1.254", "192.168.2.50", "192.168.1.0", "192.168.1.255"):
             with self.subTest(address=address), self.assertRaises((KitError, ValueError)):
                 isolation.config({**NETWORK, "address": address})
+
+    def test_boot_guard_creates_a_traversable_runtime_under_private_umask(self):
+        with tempfile.TemporaryDirectory() as folder:
+            runtime = Path(folder) / "runtime"
+            guard = runtime / "guard.json"
+            old_umask = os.umask(0o077)
+            try:
+                with patch.multiple(isolation, RUN=runtime, GUARD=guard), \
+                        patch.object(isolation, "identities", return_value=UIDS), \
+                        patch.object(isolation, "nft"), \
+                        patch.object(isolation, "table", return_value=[{"rule": {}}] * 3):
+                    isolation.host_up()
+            finally:
+                os.umask(old_umask)
+            self.assertEqual(stat.S_IMODE(runtime.stat().st_mode), 0o755)
+            self.assertEqual(stat.S_IMODE(guard.stat().st_mode), 0o600)
 
     def test_namespace_start_waits_for_public_address_after_a_boot_timeout(self):
         with patch.object(isolation, "public_address", side_effect=[KitError("curl code 28"), "8.8.4.4"]) as address, \
