@@ -68,6 +68,14 @@ jobs:
           node backend/gateway/run-tests.mjs --home
           node deploy/home/build-release.mjs --from-ovh "$VIDFETCH_RELEASE_DIR"
           tar -czf "build/vidfetch-home-${GITHUB_SHA}.tgz" -C "build/home-releases/${GITHUB_SHA}" .
+          PYTHONPATH=deploy/home python3 -B - "build/vidfetch-home-${GITHUB_SHA}.tgz" "$GITHUB_SHA" <<'PY'
+          import sys, tempfile
+          from pathlib import Path
+          from release import sha256, unpack_release
+          archive = Path(sys.argv[1])
+          with tempfile.TemporaryDirectory() as folder:
+              unpack_release(archive, sha256(archive), Path(folder), expected_release=sys.argv[2])
+          PY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: vidfetch-home-${{ github.sha }}

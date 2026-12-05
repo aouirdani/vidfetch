@@ -40,8 +40,10 @@ node(["--check", join(out, gateway)]);
 node(["--check", join(out, worker)]);
 const manifestPath = join(out, "manifest.json");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-await unlink(join(out, "backend/vidfetch-ovh.cjs"));
-delete manifest.files["backend/vidfetch-ovh.cjs"];
+for (const file of ["backend/vidfetch-ovh.cjs", "backend/vidfetch-ovh.cjs.meta.json"]) {
+  await unlink(join(out, file));
+  delete manifest.files[file];
+}
 for (const file of [gateway, worker]) {
   manifest.files[file] = createHash("sha256").update(await readFile(join(out, file))).digest("hex");
 }
