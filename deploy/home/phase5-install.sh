@@ -51,6 +51,11 @@ rollback() {
   mv -T -- "$saved" "${saved}-retour-$(date +%s%N)"
 }
 
+rollback_on_failure() {
+  local status=$?
+  if (( status != 0 )); then rollback; fi
+}
+
 if [[ ${1:-} == --rollback ]]; then
   rollback
   exit 0
@@ -83,7 +88,7 @@ chmod 0755 "$stage/gh"
 mkdir -- "$saved"
 cp -P -- "$base/current" "$saved/current"
 cp -p -- "$kit/release.py" "$saved/release.py"
-trap 'status=$?; if [[ $status != 0 ]]; then rollback; fi' EXIT
+trap rollback_on_failure EXIT
 install -T -m 0755 "$stage/gh" "$base/tools/gh"
 for name in release.py pull.py phase5-install.sh; do
   install -T -m 0755 "$stage/$name" "$kit/$name"
