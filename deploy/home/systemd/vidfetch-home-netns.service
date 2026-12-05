@@ -8,7 +8,7 @@ OnFailure=vidfetch-home-fail-closed.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-TimeoutStartSec=40s
+TimeoutStartSec=90s
 ExecStart=/usr/bin/python3 /opt/vidfetch-home/kit/control.py net prepare
 ExecStop=/usr/bin/python3 /opt/vidfetch-home/kit/control.py net down
 

@@ -34,7 +34,7 @@ Le namespace désactive IPv6, installe et relit les règles, puis configure le m
 
 Le port 18788 est ouvert par systemd sur la boucle locale hôte. Le processus de relais reprend le descripteur dans le namespace, conserve seulement les variables d'activation de socket et atteint 127.0.0.1:8788. Le moteur lance yt-dlp avec --ignore-config et un environnement vide puis explicitement reconstruit. La sonde de refus vers 9.9.9.9:53 envoie une requête DNS A valide en UDP et vérifie aussi le compteur de refus.
 
-L'éditeur choisit le moment du reboot. Au démarrage, le moteur attend la vérification d'isolation. L'unité vidfetch-home-observe-boot.service relève le statut de coolify-proxy, les éventuelles écoutes génériques sur [::]:80/443 et 0.0.0.0:80/443, la route Kitchen by Lola, le statut Ghost local et la santé du moteur. Lire le résultat avec journalctl -b -u vidfetch-home-observe-boot.service. Toute réapparition de Traefik ou d'une écoute est signalée à l'éditeur.
+L'éditeur choisit le moment du reboot. Au démarrage, le kit réessaie la détection concordante de l'IPv4 publique avant de créer le namespace. Le moteur attend ensuite la vérification d'isolation. L'unité vidfetch-home-observe-boot.service relève le statut de coolify-proxy, les éventuelles écoutes génériques sur [::]:80/443 et 0.0.0.0:80/443, la route Kitchen by Lola, le statut Ghost local et la santé du moteur. Lire le résultat avec journalctl -b -u vidfetch-home-observe-boot.service. Toute réapparition de Traefik ou d'une écoute est signalée à l'éditeur.
 
 ## Phase 4 · État, secrets et conformité
 

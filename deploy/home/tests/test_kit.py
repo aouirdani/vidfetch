@@ -51,6 +51,27 @@ class KitTests(unittest.TestCase):
             with self.subTest(address=address), self.assertRaises((KitError, ValueError)):
                 isolation.config({**NETWORK, "address": address})
 
+    def test_namespace_start_waits_for_public_address_after_a_boot_timeout(self):
+        with patch.object(isolation, "public_address", side_effect=[KitError("curl code 28"), "8.8.4.4"]) as address, \
+                patch.object(isolation.time, "sleep") as wait:
+            self.assertEqual(isolation.wait_for_public_address(), "8.8.4.4")
+            self.assertEqual(address.call_count, 2)
+            wait.assert_called_once_with(3)
+
+    def test_namespace_start_leaves_the_link_absent_when_public_probes_keep_failing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "network.json").write_text(json.dumps(NETWORK))
+            with patch.multiple(isolation, CONF=root, NS_FILE=root / "ns", PROFILE=root / "profile.json"), \
+                    patch.object(isolation, "host_check"), patch.object(isolation, "identities", return_value=UIDS), \
+                    patch.object(isolation, "command") as command, patch.object(isolation.time, "sleep"), \
+                    patch.object(isolation, "public_address", side_effect=KitError("curl code 28")) as address:
+                with self.assertRaisesRegex(KitError, "Adresse IPv4 publique indisponible"):
+                    isolation.prepare()
+                self.assertEqual(address.call_count, 5)
+                command.assert_not_called()
+                self.assertFalse((root / "profile.json").exists())
+
     def test_rules_have_default_drop_and_preserve_uid_boundaries(self):
         rules = isolation.namespace_rules(UIDS, "192.168.1.50", "8.8.4.4")
         self.assertEqual(rules.count("policy drop;"), 4)

@@ -9,7 +9,7 @@ import re
 import time
 from pathlib import Path
 
-from common import ACCOUNTS, BASE, CONF, RUN, WORKER, command, load, lock, output, require, save, unit
+from common import ACCOUNTS, BASE, CONF, RUN, WORKER, KitError, command, load, lock, output, require, save, unit
 
 NS = "vidfetch-worker"
 PARENT = "eno1"
@@ -180,6 +180,17 @@ def public_address():
     return str(values[0])
 
 
+def wait_for_public_address():
+    # A configured interface can precede working DNS or IPv4 egress at boot.
+    for attempt in range(5):
+        try:
+            return public_address()
+        except (KitError, ValueError) as error:
+            if attempt == 4:
+                raise KitError("Adresse IPv4 publique indisponible au démarrage VidFetch") from error
+            time.sleep(3)
+
+
 def named_namespace():
     if not NS_FILE.exists():
         return False
@@ -218,12 +229,12 @@ def prepare():
     if NS_FILE.exists():
         require(named_namespace(), "Namespace existant hors du kit")
         down()
+    public = wait_for_public_address()
     host_addrs = json.loads(output("ip", "-j", "-4", "address", "show", "dev", PARENT))
     require(any(entry["prefixlen"] == 24 and ipaddress.IPv4Address(entry["local"]) in LAN
                 for device in host_addrs for entry in device.get("addr_info", [])), "eno1 n'est pas sur le LAN configuré")
     require(all(entry["local"] != local for device in host_addrs for entry in device.get("addr_info", [])),
             "Adresse déjà portée par eno1")
-    public = public_address()
     PROFILE.unlink(missing_ok=True)
     command("ip", "netns", "add", NS)
     inode = NS_FILE.stat().st_ino
