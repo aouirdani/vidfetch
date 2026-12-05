@@ -48,7 +48,7 @@ Le workflow de production déploie sur OVH et publie, après son audit public, u
 
 Installer avec `phase5-install.sh --apply <répertoire-root-du-kit>`. Le minuteur s'exécute chaque minute après validation de l'isolation. Le kit installé prend le verrou de changement, compare les 154 URL et les ressources SEO via Caddy local, puis journalise la version validée. Un échec pendant la promotion rétablit la version précédente. Une promotion interrompue au redémarrage est rétablie avant de lancer les unités applicatives. Consultez `journalctl -u vidfetch-home-pull.service` et `systemctl list-timers vidfetch-home-pull.timer`. Pour annuler la phase, utiliser `/opt/vidfetch-home/kit/phase5-install.sh --rollback` avant le retour de la phase 4.
 
-Pour confirmer la parité, comparer le champ `release` de `/api/health` sur OVH et via Caddy local, puis relever l'heure de promotion validée dans le journal du minuteur.
+Pour confirmer la parité, comparer le champ `release` de `/api/health` sur OVH et via Caddy local. Pour mesurer le délai, relever l'heure de publication de la release GitHub et l'heure de `Promotion VidFetch validée` dans le journal de `vidfetch-home-pull.service`.
 
 ## Phase 6 · Recette
 
