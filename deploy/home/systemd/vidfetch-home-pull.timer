@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for a signed VidFetch main release each minute
+After=vidfetch-home-pull-recover.service vidfetch-home-worker.service
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -161,6 +161,8 @@ def install(args, protected):
         release = unpack_release(args.release, args.sha256, BASE / "releases")
         activate(release)
         for path in (*KIT.glob("*.py"), KIT / "host-services.json", KIT / "production-reference.json"):
+            if path.name == "pull.py":
+                continue
             atomic(BASE / "kit" / path.name, path.read_bytes(), 0o644)
         repo = KIT.parents[1]
         atomic(BASE / "kit" / "public_contract.py", (repo / "scripts/release/public_contract.py").read_bytes(), 0o644)
@@ -178,6 +180,8 @@ def install(args, protected):
         migrate.initial_configuration()
         command(BASE / "tools/caddy", "validate", "--config", CONF / "Caddyfile", "--adapter", "caddyfile")
         for path in (KIT / "systemd").iterdir():
+            if path.name.startswith("vidfetch-home-pull"):
+                continue
             require(not (UNITS / path.name).exists(), "Unité VidFetch dédiée déjà présente")
             atomic(UNITS / path.name, path.read_bytes(), 0o644)
             with (saved / "units").open("a") as file:

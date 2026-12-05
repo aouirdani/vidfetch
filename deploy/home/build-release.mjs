@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { readFile, unlink, writeFile } from "node:fs/promises";
+import { cp, readFile, unlink, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,10 +17,20 @@ git("diff", "--cached", "--quiet");
 if (process.platform !== "linux" || process.arch !== "x64" || !process.version.startsWith("v22.")) {
   throw Error("Utiliser Node 22 sur Linux x86_64");
 }
-const out = resolve(process.argv[2] ?? join("build/home-releases", commit));
+const fromOvh = process.argv[2] === "--from-ovh";
+const out = resolve(process.argv[fromOvh ? 4 : 2] ?? join("build/home-releases", commit));
 const node = (args, env = process.env) => execFileSync(process.execPath, args, { stdio: "inherit", env });
 
-node(["scripts/ovh/build-release.mjs", out], { ...process.env, VIDFETCH_RELEASE: commit });
+if (fromOvh) {
+  const source = resolve(process.argv[3]);
+  const original = JSON.parse(await readFile(join(source, "manifest.json"), "utf8"));
+  if (original.release !== commit || original.platform !== "linux-x64" || original.node !== process.version) {
+    throw Error("La release OVH doit correspondre au commit et à l’environnement de build maison");
+  }
+  await cp(source, out, { recursive: true, force: false, errorOnExist: true });
+} else {
+  node(["scripts/ovh/build-release.mjs", out], { ...process.env, VIDFETCH_RELEASE: commit });
+}
 const worker = "backend/vidfetch-public-worker.cjs";
 node(["backend/public-worker/build.mjs", join(out, worker)]);
 node(["--check", join(out, worker)]);

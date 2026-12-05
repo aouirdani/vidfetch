@@ -44,7 +44,9 @@ L'éditeur choisit le moment du reboot. Au démarrage, le kit réessaie la déte
 
 ## Phase 5 · Publication pull
 
-La configuration CI sera activée à cette phase. Le flux continue de déployer sur OVH et produit une seule archive maison Linux x86_64 de main avec SHA-256 et attestation actions/attest-build-provenance. Le ThinkCentre contrôle l'origine du workflow et de la branche dans l'attestation, vérifie les sommes, puis bascule le lien vers la release immuable. Rejouer l'audit local sur chaque promotion. Un écart rétablit le lien et relance les unités VidFetch concernées. Le minuteur, l'identité de lecture GitHub et la promotion automatisée sont activés à la phase 5. Aucun accès entrant de CI à la maison n'est requis.
+Le workflow de production déploie sur OVH et publie, après son audit public, une release `home-<commit>` avec l'application Linux x86_64, la somme SHA-256 et le bundle de provenance GitHub. Le front et la passerelle proviennent du même build que sur OVH. Le ThinkCentre lit la tête publique de `main` et vérifie le bundle avec `gh` sans jeton. L'attestation doit identifier `aouirdani/vidfetch`, `.github/workflows/deploy.yml`, `refs/heads/main` et le commit exact avant toute extraction.
+
+Installer avec `phase5-install.sh --apply <répertoire-root-du-kit>`. Le minuteur s'exécute chaque minute après validation de l'isolation. Le kit installé prend le verrou de changement, compare les 154 URL et les ressources SEO via Caddy local, puis journalise la version validée. Un échec pendant la promotion rétablit la version précédente. Une promotion interrompue au redémarrage est rétablie avant de lancer les unités applicatives. Consultez `journalctl -u vidfetch-home-pull.service` et `systemctl list-timers vidfetch-home-pull.timer`. Pour annuler la phase, utiliser `/opt/vidfetch-home/kit/phase5-install.sh --rollback` avant le retour de la phase 4.
 
 ## Phase 6 · Recette
 

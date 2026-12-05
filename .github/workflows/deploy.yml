@@ -63,8 +63,55 @@ jobs:
         run: |
           sh scripts/ovh/deploy.sh
           python3 scripts/release/public_contract.py --snapshot build/preflight/production.json --subset --release-from-snapshot
+      - name: Package the exact validated frontend and gateway with the isolated home worker
+        run: |
+          node deploy/home/build-release.mjs --from-ovh "$VIDFETCH_RELEASE_DIR"
+          tar -czf "build/vidfetch-home-${GITHUB_SHA}.tgz" -C "build/home-releases/${GITHUB_SHA}" .
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: vidfetch-home-${{ github.sha }}
+          path: build/vidfetch-home-${{ github.sha }}.tgz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
       - name: Deployment result
         if: always()
         env:
           RESULT: ${{ job.status }}
         run: printf 'Commit %s — %s\n' "$GITHUB_SHA" "$RESULT" >> "$GITHUB_STEP_SUMMARY"
+  home-release:
+    needs: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      attestations: write
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: vidfetch-home-${{ github.sha }}
+      - name: Sign home archive provenance
+        id: provenance
+        uses: actions/attest-build-provenance@8beda2b7ed98355c0e97c0a63bec38ae472e66c4 # v4
+        with:
+          subject-path: vidfetch-home-${{ github.sha }}.tgz
+      - name: Publish the archive, checksum and signed provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          archive="vidfetch-home-${GITHUB_SHA}.tgz"
+          tag="home-${GITHUB_SHA}"
+          sha256sum "$archive" > "$archive.sha256"
+          cp -- "$BUNDLE" "$archive.sigstore.jsonl"
+          if draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft); then
+            if [ "$draft" = true ]; then
+              gh release upload "$tag" "$archive" "$archive.sha256" "$archive.sigstore.jsonl" --repo "$GITHUB_REPOSITORY" --clobber
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false
+            fi
+          else
+            gh release create "$tag" "$archive" "$archive.sha256" "$archive.sigstore.jsonl" \
+              --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "VidFetch home ${GITHUB_SHA:0:12}" --notes "Commit de production : $GITHUB_SHA"
+          fi

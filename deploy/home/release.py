@@ -34,7 +34,7 @@ def release_manifest(root):
     return manifest
 
 
-def unpack_release(archive, expected_sha, releases):
+def unpack_release(archive, expected_sha, releases, *, expected_release=None):
     require(re.fullmatch(r"[a-f0-9]{64}", expected_sha) and sha256(archive) == expected_sha, "Somme de l'archive incorrecte")
     directory = Path(tempfile.mkdtemp(prefix=".incoming-", dir=releases))
     try:
@@ -45,6 +45,10 @@ def unpack_release(archive, expected_sha, releases):
                 name = PurePosixPath(member.name)
                 require(not name.is_absolute() and ".." not in name.parts and name not in names,
                         "Chemin d'archive invalide")
+                if expected_release is not None:
+                    require((not name.parts and member.isdir()) or name.parts[:1] == ("app",)
+                            or (name.parts == ("backend",) and member.isdir()) or str(name) in REQUIRED | {"manifest.json"},
+                            "L’archive contient des fichiers hors application")
                 require(all(not part.startswith(".env") and not part.endswith((".key", ".pem")) for part in name.parts),
                         "Fichier de configuration sensible dans la release")
                 require(member.isdir() or member.isfile(), "Type de membre d'archive refusé")
@@ -61,6 +65,8 @@ def unpack_release(archive, expected_sha, releases):
                         shutil.copyfileobj(content, target)
                     path.chmod(0o755 if member.mode & stat.S_IXUSR else 0o644)
         manifest = release_manifest(directory)
+        require(expected_release is None or manifest["release"] == expected_release,
+                "Commit du manifeste différent du commit attesté")
         target = releases / manifest["release"]
         if target.exists():
             require(release_manifest(target) == manifest, "Release déjà présente avec un contenu différent")

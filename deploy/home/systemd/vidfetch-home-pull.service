@@ -1,0 +1,15 @@
+[Unit]
+Description=Verify and promote the signed VidFetch main release
+After=network-online.target vidfetch-home-worker.service vidfetch-home-pull-recover.service
+ConditionPathExists=/run/vidfetch-home/isolation.json
+
+[Service]
+Type=oneshot
+UMask=0077
+TimeoutStartSec=5min
+TimeoutStopSec=90s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ExecCondition=/usr/bin/python3 -B /opt/vidfetch-home/kit/pull.py --eligible
+ExecStart=/usr/bin/python3 -Bu /opt/vidfetch-home/kit/pull.py

@@ -1,0 +1,15 @@
+[Unit]
+Description=Restore a VidFetch promotion interrupted by shutdown
+Before=vidfetch-home-web.service vidfetch-home-gateway.service vidfetch-home-worker.service
+RequiresMountsFor=/opt/vidfetch-home /var/lib/vidfetch-home
+ConditionPathExists=/var/lib/vidfetch-home/pull/pending.json
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+ProtectHome=yes
+ExecStart=/usr/bin/python3 -Bu /opt/vidfetch-home/kit/pull.py --recover-at-boot
+
+[Install]
+WantedBy=multi-user.target
