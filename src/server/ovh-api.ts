@@ -21,8 +21,8 @@ function engineReady(): Promise<boolean> {
   probe = { expires: Date.now() + 2000, result }; return result;
 }
 /** Frontend remains usable when downloads are unavailable; probes stay internal. */
-export async function healthGET() {
-  const config = mediaConfiguration();
+export async function healthGET(request?: Request) {
+  const config = mediaConfiguration(process.env, request?.headers.get("host"));
   const ready = !!config && (process.env.VIDFETCH_HOME_ADMISSION_SOCKET === "1" || await engineReady())
     && await internalGatewayReady(config.gatewayOrigin, config.key);
   return Response.json({ ok: true, service: "VidFetch", frontend: { ready: true }, release: release(), downloads: { available: ready } }, { headers: { "Cache-Control": "no-store" } });

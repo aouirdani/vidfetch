@@ -4,6 +4,6 @@ export { issueDownloadAccess as POST } from "@/server/download-access";
 import { publicMediaConfiguration } from "@/server/media-config";
 
 /** Public widget configuration is loaded on demand; service keys stay server-side. */
-export async function GET() {
-  return Response.json(publicMediaConfiguration(), { headers: { "Cache-Control": "no-store" } });
+export async function GET(request: Request) {
+  return Response.json(publicMediaConfiguration(process.env, request.headers.get("host")), { headers: { "Cache-Control": "no-store" } });
 }

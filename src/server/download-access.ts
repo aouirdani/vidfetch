@@ -63,7 +63,7 @@ export function createAccessIssuer(options: { key: Buffer; siteOrigin: string; g
 
 export async function issueDownloadAccess(request: Request) {
   const ovh = process.env.VIDFETCH_TARGET === "ovh";
-  const config = mediaConfiguration();
+  const config = mediaConfiguration(process.env, request.headers.get("host"));
   if (!config) {
     return Response.json({ ok: false, code: "BACKEND_UNAVAILABLE", error: "The secure download service is unavailable." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }

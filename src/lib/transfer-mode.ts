@@ -8,7 +8,8 @@ export function transferMode(cookie: string): TransferMode {
 
 /** A preference only. It never authorizes a request or replaces proof/cookies. */
 export function applyTransferPreference() {
-  if (typeof window === "undefined" || window.location.origin !== "https://vidfetch.app" || window.location.pathname !== "/") return;
+  if (typeof window === "undefined" || window.location.pathname !== "/"
+    || !["https://vidfetch.app", "https://recette.vidfetch.app"].includes(window.location.origin)) return;
   const mode = new URLSearchParams(window.location.search).get("transfer");
   if (mode !== "direct" && mode !== "popup") return;
   document.cookie = `${TRANSFER_PREFERENCE}=${mode}; Max-Age=${TRANSFER_PREFERENCE_SECONDS}; Path=/; Secure; SameSite=Lax`;

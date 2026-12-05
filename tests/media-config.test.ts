@@ -20,6 +20,17 @@ test("OVH runtime origin is separate, complete and never leaks service secrets",
   }
   configureDownloadOrigin(env.VIDFETCH_MEDIA_ORIGIN);
 });
+test("the home recipe media configuration is selected only on its exact hostname", () => {
+  const recipe = "recette.vidfetch.app";
+  const home = { ...env, VIDFETCH_HOME_ADMISSION_SOCKET: "1", VIDFETCH_HOME_RECIPE_ENABLED: "1" };
+  assert.equal(mediaConfiguration(home, recipe)?.siteOrigin, `https://${recipe}`);
+  assert.equal(publicMediaConfiguration(home, recipe).gatewayOrigin, `https://${recipe}`);
+  for (const host of ["vidfetch.app", "dl.vidfetch.app", "recette.vidfetch.app.example.org", null]) {
+    assert.deepEqual(publicMediaConfiguration(home, host), publicMediaConfiguration(env));
+  }
+  assert.deepEqual(publicMediaConfiguration({ ...home, VIDFETCH_HOME_RECIPE_ENABLED: "0" }, recipe), publicMediaConfiguration(env));
+  assert.deepEqual(publicMediaConfiguration({ ...home, VIDFETCH_HOME_ADMISSION_SOCKET: "0" }, recipe), publicMediaConfiguration(env));
+});
 test("Turnstile validates action and hostname, rejects expired/replayed challenges", async () => {
   const send = (value: unknown) => (async (url, init) => {
     assert.equal(url, "https://challenges.cloudflare.com/turnstile/v0/siteverify");

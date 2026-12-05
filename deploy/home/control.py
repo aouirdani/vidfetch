@@ -8,6 +8,7 @@ import platform
 import pwd
 import re
 import shutil
+import stat
 import sys
 import time
 from pathlib import Path
@@ -321,36 +322,68 @@ def rollback_state():
         clear_transaction("phase4")
 
 
-def origin_change(args):
-    stage = args.operation
+def recipe_token(path):
+    require(path == CONF / "tunnel-token" and path.exists(), "Fichier /etc/vidfetch-home/tunnel-token requis")
+    info = path.lstat()
+    require(stat.S_ISREG(info.st_mode) and info.st_uid == info.st_gid == 0 and stat.S_IMODE(info.st_mode) == 0o600,
+            "Le fichier du tunnel doit appartenir à root:root, mode 0600")
+    print("Fichier de jeton présent, root:root 0600")
+
+
+def recipe_change(args):
+    stage = "phase6"
     require(completed("phase4"), "La phase 4 doit être validée")
+    if not args.prepare_only:
+        recipe_token(args.token_file)
     if completed(stage):
         return
-    if stage == "phase6":
-        require(args.token_file and args.token_file.is_file() and not args.token_file.is_symlink()
-                and args.token_file.stat().st_mode & 0o077 == 0, "Fichier de jeton privé requis")
-        token = args.token_file.read_bytes().strip()
-        require(bool(re.fullmatch(rb"[A-Za-z0-9._=-]{30,8192}", token)), "Format de jeton inattendu")
-    else:
-        require(completed("phase6"), "Recette requise")
-    saved = begin(stage)
-    for name in ("web.env", "gateway.env", "tunnel-token"):
-        path = CONF / name
-        if path.is_file():
-            shutil.copy2(path, saved / name)
+    saved = backups(stage)
     try:
-        source_web, source_gateway = (migrate.read_env(saved / file) for file in ("web.env", "gateway.env"))
-        site = "recette.vidfetch.app" if stage == "phase6" else "vidfetch.app"
-        media = site if stage == "phase6" else "dl.vidfetch.app"
-        web, gateway = migrate.configuration(source_web[migrate.KEY], site=site, media=media,
-                                             imported=(source_web, source_gateway))
+        if not (saved / "prepared").is_file():
+            require(not saved.exists(), "Sauvegarde de recette incomplète. Appliquer le retour arrière.")
+            begin(stage)
+            for name in ("web.env", "gateway.env", "Caddyfile"):
+                shutil.copy2(CONF / name, saved / name)
+            settings = (KIT / "Caddyfile").read_bytes()
+            command(BASE / "tools/caddy", "validate", "--config", KIT / "Caddyfile", "--adapter", "caddyfile")
+            for name in ("web.env", "gateway.env"):
+                variables = migrate.read_env(saved / name)
+                variables["VIDFETCH_HOME_RECIPE_ENABLED"] = "1"
+                migrate.emit(CONF / name, variables)
+            atomic(CONF / "Caddyfile", settings, 0o644)
+            unit("restart", CADDY, WEB, GATEWAY)
+            await_frontend((BASE / "current").resolve().name, require_downloads=True)
+            from recipe import check
+            check()
+            from seo import compare
+            compare()
+            atomic(saved / "prepared", "1\n")
+        if args.prepare_only:
+            return
+        unit("enable", "--now", TUNNEL)
+        from recipe import await_tunnel
+        await_tunnel()
+        finish(stage)
+    except BaseException:
+        rollback_origin(stage)
+        raise
+
+
+def origin_change(args):
+    stage = "phase7"
+    require(completed("phase6"), "Recette requise")
+    if completed(stage):
+        return
+    saved = begin(stage)
+    try:
+        for name in ("web.env", "gateway.env"):
+            shutil.copy2(CONF / name, saved / name)
+        source_web, source_gateway = (migrate.read_env(saved / name) for name in ("web.env", "gateway.env"))
+        web, gateway = migrate.configuration(source_web[migrate.KEY], imported=(source_web, source_gateway))
         migrate.emit(CONF / "web.env", web)
         migrate.emit(CONF / "gateway.env", gateway)
         unit("restart", WEB, GATEWAY)
         await_frontend((BASE / "current").resolve().name, require_downloads=True)
-        if stage == "phase6":
-            atomic(CONF / "tunnel-token", token + b"\n")
-            unit("enable", "--now", TUNNEL)
         finish(stage)
     except BaseException:
         rollback_origin(stage)
@@ -364,10 +397,9 @@ def rollback_origin(stage):
     if stage == "phase6":
         require(not backups("phase7").exists(), "Annuler la phase 7 d’abord")
         unit("disable", "--now", TUNNEL, check=False)
-        if (saved / "tunnel-token").is_file():
-            atomic(CONF / "tunnel-token", (saved / "tunnel-token").read_bytes())
-        else:
-            (CONF / "tunnel-token").unlink(missing_ok=True)
+        if (saved / "Caddyfile").is_file():
+            atomic(CONF / "Caddyfile", (saved / "Caddyfile").read_bytes(), 0o644)
+            unit("restart", CADDY)
     for name in ("web.env", "gateway.env"):
         if (saved / name).is_file():
             atomic(CONF / name, (saved / name).read_bytes())
@@ -415,7 +447,9 @@ def parse():
             source.add_argument("--archive", type=Path)
             source.add_argument("--ovh-identity", type=Path)
         if name == "phase6":
-            mode.add_argument("--token-file", type=Path)
+            source = mode.add_mutually_exclusive_group()
+            source.add_argument("--token-file", type=Path, default=CONF / "tunnel-token")
+            source.add_argument("--prepare-only", action="store_true")
         if name == "services":
             source = mode.add_mutually_exclusive_group()
             source.add_argument("--save", type=Path)
@@ -458,7 +492,7 @@ def main():
         return
     STATE.mkdir(mode=0o700, exist_ok=True)
     actions = {"phase3": activate_network, "phase4": receive_state,
-               "phase6": origin_change, "phase7": origin_change}
+               "phase6": recipe_change, "phase7": origin_change}
     rollbacks = {"phase2": rollback_install, "phase3": rollback_network, "phase4": rollback_state,
                  "phase6": lambda: rollback_origin("phase6"), "phase7": lambda: rollback_origin("phase7")}
     with lock(STATE / "change.lock"):

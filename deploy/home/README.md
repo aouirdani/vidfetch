@@ -52,10 +52,10 @@ Pour confirmer la parité, comparer le champ `release` de `/api/health` sur OVH 
 
 ## Phase 6 · Recette
 
-1. Dans Cloudflare Zero Trust, créer un tunnel géré à distance réservé à VidFetch. Déposer le jeton dans un fichier root 0600, puis lancer phase6 --token-file <fichier-root>. Le service cloudflared-vidfetch charge le secret par les credentials de systemd.
-2. Protéger recette.vidfetch.app avec une application Cloudflare Access et une règle Allow limitée à l'e-mail de l'éditeur. Ajouter ce nom à la configuration Turnstile.
-3. Comme convenu pour l'ajout de recette uniquement, l'éditeur ajoute le nom d'hôte recette.vidfetch.app sur le tunnel VidFetch, type HTTP, service http://127.0.0.1:8080. Garder le Host d'origine. Le CNAME de recette vise <UUID-du-tunnel>.cfargotunnel.com, en mode proxifié. Les trois enregistrements publics existants attendent la phase 7. Le Caddy de recette envoie X-Robots-Tag noindex, nofollow.
-4. Tester MP4 et MP3, direct et popup, sur iPhone, Android et ordinateur. Comparer les journaux vidfetch_transfer_timing au même parcours OVH. Désactiver le déploiement de toute nouvelle promotion pendant une mesure si nécessaire via le contrôle de lancement prévu en phase 5.
+1. Utiliser `phase6 --prepare-only` pour sauvegarder et configurer le seul hôte de recette. Le kit vérifie `X-Robots-Tag: noindex, nofollow`, `robots.txt` avec `Disallow: /`, les chemins de téléchargement et la conformité de l'origine de production.
+2. Dans Cloudflare, créer le tunnel géré à distance `vidfetch-home`. L'éditeur dépose le jeton dans `/etc/vidfetch-home/tunnel-token`, propriété `root:root` et mode `0600`. Le kit vérifie les métadonnées du fichier et le service `cloudflared-vidfetch` obtient le secret par les credentials de systemd.
+3. Créer une application Access auto-hébergée sur `recette.vidfetch.app` avec le code à usage unique et une seule adresse e-mail autorisée. Ajouter ce nom au widget Turnstile existant. Ensuite, ajouter une route **Published application** au tunnel, de `recette.vidfetch.app` vers `http://127.0.0.1:8080`, en gardant le Host d'origine. Seul le CNAME proxifié de recette est créé. Lancer `phase6` après confirmation de l'éditeur et vérifier que l'accès anonyme est redirigé vers Access.
+4. Tester MP4 et MP3 en mode direct (`/?transfer=direct`) et popup (`/?transfer=popup`) sur iPhone, Android et ordinateur. Comparer `vidfetch_transfer_timing` avec le même fichier, le même format et le même mode sur OVH. Le quota existant autorise huit téléchargements par jour UTC et par IP sur chaque passerelle.
 
 ## Phase 7 · Bascule et retour DNS
 

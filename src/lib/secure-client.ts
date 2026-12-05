@@ -61,7 +61,9 @@ export class SecureDownloadClient {
     const actualPath = transferOrigin ? path.replace("/api/", "/api/transfer/") : path;
     const grant = await this.grant(), method = init.method ?? "GET", body = typeof init.body === "string" ? init.body : "";
     const headers = new Headers(init.headers); headers.set("Authorization", `Bearer ${grant}`); headers.set("X-VidFetch-Proof", await this.proof(method, actualPath, body, grant));
-    try { return await this.transport(`${transferOrigin ?? this.origin}${actualPath}`, { ...init, headers, credentials: transferOrigin ? "same-origin" : "omit", cache: "no-store", redirect: "error" }); }
+    const destination = transferOrigin ?? this.origin;
+    const sameOrigin = Boolean(transferOrigin) || (typeof window !== "undefined" && destination === window.location.origin);
+    try { return await this.transport(`${destination}${actualPath}`, { ...init, headers, credentials: sameOrigin ? "same-origin" : "omit", cache: "no-store", redirect: "error" }); }
     catch { throw new DownloadClientError("BACKEND_UNAVAILABLE", "The secure download service could not be reached. Please try again later."); }
   }
   /** Native attachment in the current tab; the cookie is set by preparation.

@@ -1,28 +1,60 @@
 diff --git a/backend/gateway/main.ts b/backend/gateway/main.ts
-index f2864e2..6f83f6b 100644
+index f2864e2..dd5d34c 100644
 --- a/backend/gateway/main.ts
 +++ b/backend/gateway/main.ts
-@@ -34,6 +34,7 @@ const app = createGateway({ origin, sites: sites as string[], key: serviceKey(pr
+@@ -34,6 +34,9 @@ const app = createGateway({ origin, sites: sites as string[], key: serviceKey(pr
      estimateMs:bounded("VIDFETCH_QUEUE_ESTIMATE_SECONDS",90,1,300)*1000,
    }:undefined,
    isolationProfile:isolationMode==="uid-nft"?"vidfetch-uid-nft-v1":"vidfetch-netns-v1",
 +  deploymentEngineHealth: isolationMode === "netns" && process.env.VIDFETCH_HOME_ENGINE_HEALTH === "1",
++  recipeOrigin: isolationMode === "netns" && proxy === "reverse-proxy" && process.env.VIDFETCH_HOME_RECIPE_ENABLED === "1"
++    ? "https://recette.vidfetch.app" : undefined,
    ledger: new GatewayLedger(file), requireIsolation: true });
  app.server.listen(8789, "127.0.0.1", () => console.log("[vidfetch] authenticated gateway listening on loopback"));
  app.server.on("error", () => { console.error("[vidfetch] gateway listener failed"); void app.shutdown(); process.exitCode=1; });
 diff --git a/backend/gateway/server.ts b/backend/gateway/server.ts
-index 822f52b..b1d50fc 100644
+index 822f52b..52fa71c 100644
 --- a/backend/gateway/server.ts
 +++ b/backend/gateway/server.ts
-@@ -19,6 +19,7 @@ export function createGateway(options: {
+@@ -19,6 +19,8 @@ export function createGateway(options: {
    admitWork?:()=>Promise<void>;
    onTransferTiming?:(entry:TransferTiming)=>void;
    isDraining?:()=>boolean;
 +  deploymentEngineHealth?: boolean;
++  recipeOrigin?: string;
    backendTicketMs?:number; isolationProfile?: "vidfetch-netns-v1" | "vidfetch-uid-nft-v1";
  }) {
    const target = new URL(options.backend);
-@@ -137,7 +138,13 @@ export function createGateway(options: {
+@@ -105,9 +107,12 @@ export function createGateway(options: {
+     res.once("close", onClose);
+     try {
+       prune();
+-      const transferOrigin = options.sites.find(site => new URL(site).host === req.headers.host);
++      const recipe = options.recipeOrigin && new URL(options.recipeOrigin).host === req.headers.host
++        ? options.recipeOrigin : undefined;
++      const gatewayOrigin = recipe ?? options.origin;
++      const transferOrigin = recipe ?? options.sites.find(site => new URL(site).host === req.headers.host);
+       const sameOriginTransfer = Boolean(transferOrigin && (req.url ?? "").startsWith("/api/transfer/"));
+-      const requestOrigin = sameOriginTransfer ? transferOrigin! : options.origin;
++      const requestOrigin = sameOriginTransfer ? transferOrigin! : gatewayOrigin;
+       if (req.headers.host !== new URL(requestOrigin).host) throw new AccessError("FORBIDDEN_HOST", 403);
+       const peer = req.socket.remoteAddress;
+       if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(peer ?? "")) throw new AccessError("FORBIDDEN_PROXY", 403);
+@@ -127,17 +132,24 @@ export function createGateway(options: {
+         if (!/^\/api\/transfer\/(health|fetch-info|download|queue)$/.test(path)) throw new AccessError("NOT_FOUND", 404);
+         path = path.replace("/api/transfer/", "/api/");
+       }
+-      if (origin && !options.sites.includes(origin) && origin !== options.origin) throw new AccessError("FORBIDDEN_ORIGIN", 403);
+-      if (origin && options.sites.includes(origin)) {
++      const allowedSite = Boolean(origin && (recipe ? origin === recipe : options.sites.includes(origin)));
++      if (origin && !allowedSite && origin !== gatewayOrigin) throw new AccessError("FORBIDDEN_ORIGIN", 403);
++      if (origin && allowedSite) {
+         res.setHeader("Access-Control-Allow-Origin", origin); res.setHeader("Vary", "Origin");
+         res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, X-VidFetch-Proof"); res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+       }
+-      if (req.method === "OPTIONS") { if (!origin || !options.sites.includes(origin)) throw new AccessError("FORBIDDEN_ORIGIN", 403); res.writeHead(204); res.end(); return; }
++      if (req.method === "OPTIONS") { if (!allowedSite) throw new AccessError("FORBIDDEN_ORIGIN", 403); res.writeHead(204); res.end(); return; }
+       if (path === "/auth/deployment" && req.method === "GET") {
          const timestamp = String(req.headers["x-vidfetch-service-time"] ?? ""), nonce = String(req.headers["x-vidfetch-service-nonce"] ?? "");
          verifyServiceMac(options.key, Buffer.alloc(0), timestamp, nonce, String(req.headers["x-vidfetch-service-mac"] ?? ""));
          options.ledger.useProof("service", nonce);
@@ -37,11 +69,31 @@ index 822f52b..b1d50fc 100644
        }
        if (options.isDraining?.() && req.method === "POST" && ["/api/fetch-info", "/api/download"].includes(path)) throw new AccessError("BACKEND_UNAVAILABLE", 503);
        if(path==="/auth/admission"&&req.method==="POST"){
+@@ -151,8 +163,8 @@ export function createGateway(options: {
+         options.ledger.rate(identity,"grant",10,60000);json(res,200,{ok:true});return;
+       }
+       if (path === "/download-helper" && req.method === "GET") {
+-        const requested = new URL(req.url!, options.origin).searchParams.get("lang");
+-        const helper = downloadHelper(options.sites, LOCALES.includes(requested as Locale) ? requested as Locale : "en");
++        const requested = new URL(req.url!, requestOrigin).searchParams.get("lang");
++        const helper = downloadHelper(recipe ? [recipe] : options.sites, LOCALES.includes(requested as Locale) ? requested as Locale : "en");
+         res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": helper.csp, "Referrer-Policy": "no-referrer", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); res.end(helper.html); return;
+       }
+       if (!["/api/health", "/api/fetch-info", "/api/download", "/api/queue", "/auth/transfer"].includes(path)) throw new AccessError("NOT_FOUND", 404);
+@@ -194,7 +206,7 @@ export function createGateway(options: {
+         return;
+       }
+       const grant = req.headers.authorization?.replace(/^Bearer /, "") ?? "";
+-      const claims = verifyAccess(grant, options.key, options.origin, "api");
++      const claims = verifyAccess(grant, options.key, gatewayOrigin, "api");
+       const proof = verifyProof(typeof req.headers["x-vidfetch-proof"] === "string" ? req.headers["x-vidfetch-proof"] : "", claims.key, { method, path: url.pathname + url.search, body, token: grant });
+       options.ledger.useProof(claims.sub, proof.jti);
+       let claimed=false;
 diff --git a/backend/gateway/tests.test.ts b/backend/gateway/tests.test.ts
-index 4586332..e64ec1d 100644
+index 4586332..888037b 100644
 --- a/backend/gateway/tests.test.ts
 +++ b/backend/gateway/tests.test.ts
-@@ -121,6 +121,49 @@ test("deployment diagnostics require service authentication and drain refuses ne
+@@ -121,6 +121,99 @@ test("deployment diagnostics require service authentication and drain refuses ne
    } finally { await gateway.shutdown(); }
  });
 
@@ -85,6 +137,56 @@ index 4586332..e64ec1d 100644
 +    await gateway.shutdown();
 +    engine.closeAllConnections();
 +    if (engine.listening) await new Promise<void>(resolve => engine.close(() => resolve()));
++  }
++});
++
++test("the home gateway scopes both recipe modes and their grants to the recipe hostname", async () => {
++  const site = "https://vidfetch.app", media = "https://dl.vidfetch.app", recipe = "https://recette.vidfetch.app";
++  const secret = randomBytes(32), folder = await mkdtemp(resolve("backend/artifacts/recipe-gateway-"));
++  const engine = createServer((_req, res) => res.end('{"ok":true,"engine":{"isolationProfile":"vidfetch-netns-v1"}}'));
++  engine.listen(0, "127.0.0.1"); await once(engine, "listening");
++  const engineAddress = engine.address(); assert(engineAddress && typeof engineAddress !== "string");
++  const gateway = createGateway({ origin: media, recipeOrigin: recipe, sites: [site], key: secret,
++    backend: `http://127.0.0.1:${engineAddress.port}`, ledger: new GatewayLedger(resolve(folder, "quota.sqlite")) });
++  gateway.server.listen(0, "127.0.0.1"); await once(gateway.server, "listening");
++  const address = gateway.server.address(); assert(address && typeof address !== "string");
++  const send = (target: string, origin: string, path: string, headers = {}, method = "GET") => new Promise<Response>((done, reject) => {
++    const req = httpRequest(`http://127.0.0.1:${address.port}${path}`, { method, headers: {
++      Host: new URL(target).host, Origin: origin, "Sec-Fetch-Site": "same-origin", "X-Forwarded-Proto": "https",
++      "X-Forwarded-For": "203.0.113.74", ...headers,
++    } }, res => done(new Response(res.statusCode === 204 ? null : Readable.toWeb(res) as unknown as BodyInit,
++      { status: res.statusCode, headers: res.headers as HeadersInit })));
++    req.on("error", reject); req.end();
++  });
++  const makeClient = async (siteOrigin: string, gatewayOrigin: string) => {
++    const issuer = createAccessIssuer({ key: secret, siteOrigin, gatewayOrigin, verifyChallenge: async token => token === "recipe-fixture" });
++    const client = new SecureDownloadClient(gatewayOrigin, (async (_input, init) =>
++      issuer(new Request(siteOrigin, { ...init, headers: { Origin: siteOrigin } }))) as typeof fetch, fetch, siteOrigin);
++    await client.authorize("recipe-fixture");
++    return client;
++  };
++  const signed = async (client: SecureDownloadClient, path: string) => {
++    const grant = await client.grant();
++    return { Authorization: `Bearer ${grant}`, "X-VidFetch-Proof": await client.proof("GET", path, "", grant) };
++  };
++  try {
++    const staging = await makeClient(recipe, recipe), production = await makeClient(site, media);
++    for (const path of ["/api/health", "/api/transfer/health"]) {
++      assert.equal((await send(recipe, recipe, path, await signed(staging, path))).status, 200);
++      assert.equal((await send(recipe, site, path)).status, 403);
++      assert.equal((await send(recipe, recipe, path, await signed(production, path))).status, 401);
++    }
++    assert.equal((await send(media, recipe, "/api/health", {}, "OPTIONS")).status, 403);
++    assert.equal((await send(site, recipe, "/api/transfer/health", {}, "OPTIONS")).status, 403);
++    assert.equal((await send(media, site, "/api/health", await signed(staging, "/api/health"))).status, 401);
++    assert.equal((await send(media, site, "/api/health", await signed(production, "/api/health"))).status, 200);
++    const helper = await send(recipe, recipe, "/download-helper");
++    assert.equal(helper.status, 200);
++    assert.match(await helper.text(), /const allowed=\["https:\/\/recette\.vidfetch\.app"\]/);
++  } finally {
++    await gateway.shutdown();
++    engine.closeAllConnections();
++    await new Promise<void>(resolve => engine.close(() => resolve()));
 +  }
 +});
 +

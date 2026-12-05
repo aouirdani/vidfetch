@@ -16,6 +16,7 @@ HOME_KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HOME_KIT))
 
 import isolation
+import control
 import migrate
 import probe
 import services
@@ -27,6 +28,16 @@ NETWORK = {"address": "192.168.1.50", "dhcp_first": "192.168.1.100", "dhcp_last"
 
 
 class KitTests(unittest.TestCase):
+    def test_recipe_token_checks_metadata_without_reading_the_file(self):
+        token = Path("/etc/vidfetch-home/tunnel-token")
+        with patch.object(Path, "exists", return_value=True), \
+                patch.object(Path, "lstat", return_value=os.stat_result((stat.S_IFREG | 0o600, 0, 0, 1, 0, 0, 0, 0, 0, 0))) as info, \
+                patch.object(Path, "open", side_effect=AssertionError("token opened")):
+            control.recipe_token(token)
+            info.return_value = os.stat_result((stat.S_IFLNK | 0o600, 0, 0, 1, 0, 0, 0, 0, 0, 0))
+            with self.assertRaisesRegex(KitError, "root:root"):
+                control.recipe_token(token)
+
     def test_scripts_exclude_global_management_commands(self):
         forbidden = ("flush " + "ruleset", "nftables" + ".service", "u" + "fw", "ip" + "tables", "doc" + "ker")
         for path in HOME_KIT.rglob("*"):

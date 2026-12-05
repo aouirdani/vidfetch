@@ -152,8 +152,18 @@ http://dl.vidfetch.app:8080 {
 http://recette.vidfetch.app:8080 {
 	bind 127.0.0.1
 	import public_headers
-	header X-Robots-Tag "noindex, nofollow"
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		defer
+	}
 	import edge_only
+	handle /robots.txt {
+		header Content-Type "text/plain; charset=utf-8"
+		respond <<ROBOTS
+			User-agent: *
+			Disallow: /
+			ROBOTS
+	}
 	import site_routes
 	@popup path /api/fetch-info /api/download /api/queue /auth/transfer /download-helper
 	handle @popup {
