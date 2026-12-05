@@ -66,7 +66,10 @@ jobs:
       - name: Package the validated frontend with the isolated home worker and gateway
         run: |
           node backend/gateway/run-tests.mjs --home
-          node deploy/home/build-release.mjs --from-ovh "$VIDFETCH_RELEASE_DIR"
+          clean_release=$(mktemp -d)
+          trap 'rm -rf -- "$clean_release"' EXIT
+          tar -xzf "build/release-${GITHUB_SHA}.tgz" -C "$clean_release"
+          node deploy/home/build-release.mjs --from-ovh "$clean_release"
           tar -czf "build/vidfetch-home-${GITHUB_SHA}.tgz" -C "build/home-releases/${GITHUB_SHA}" .
           PYTHONPATH=deploy/home python3 -B - "build/vidfetch-home-${GITHUB_SHA}.tgz" "$GITHUB_SHA" <<'PY'
           import sys, tempfile
