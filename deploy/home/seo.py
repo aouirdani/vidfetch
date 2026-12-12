@@ -3,6 +3,7 @@
 
 import argparse
 import concurrent.futures
+import http.client
 import importlib.util
 import re
 import subprocess
@@ -30,14 +31,27 @@ def contract_spec():
 
 def read_response(host, path, local):
     require(host in (SITE, "www." + SITE), "Hôte SEO inattendu")
-    prefix = ["runuser", "-u", ACCOUNTS["tunnel"], "--"] if local else []
+    if not local:
+        connection = http.client.HTTPSConnection(host, timeout=12)
+        try:
+            connection.request("GET", path, headers={"User-Agent": "VidFetch-release-check/1.0"})
+            response = connection.getresponse()
+            body = response.read(2 * 1024**2 + 1)
+            require(len(body) <= 2 * 1024**2, f"Réponse SEO trop grande : {path}")
+            headers = {}
+            for name in ("location", "x-robots-tag"):
+                if values := response.headers.get_all(name):
+                    headers[name] = values
+            return response.status, headers, body
+        except (OSError, http.client.HTTPException):
+            raise KitError(f"Réponse SEO indisponible : {path}") from None
+        finally:
+            connection.close()
+    prefix = ["runuser", "-u", ACCOUNTS["tunnel"], "--"]
     args = ["curl", "--silent", "--noproxy", "*", "--http1.1", "--max-time", "12", "--max-filesize", str(2 * 1024**2),
             "--include", "--user-agent", "VidFetch-release-check/1.0"]
-    if local:
-        args += ["--resolve", f"{host}:8080:127.0.0.1", "--header", f"Host: {host}",
-                 "--header", "CF-Connecting-IP: 203.0.113.12", f"http://{host}:8080{path}"]
-    else:
-        args += [f"https://{host}{path}"]
+    args += ["--resolve", f"{host}:8080:127.0.0.1", "--header", f"Host: {host}",
+             "--header", "CF-Connecting-IP: 203.0.113.12", f"http://{host}:8080{path}"]
     result = subprocess.run(prefix + args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=14, check=False)
     require(result.returncode == 0, f"Réponse SEO indisponible : {path}")
     headers, separator, body = result.stdout.partition(b"\r\n\r\n")
@@ -62,6 +76,14 @@ def parse_paths(xml):
     return sorted(paths)
 
 
+def redirects(local):
+    results = {}
+    for host, path in (("www." + SITE, "/"), ("www." + SITE, "/fr/"), (SITE, "/fr/"), (SITE, "/en")):
+        status, headers, _ = read_response(host, path, local)
+        results[host + path] = [status, headers.get("location", [])]
+    return results
+
+
 def collect(local):
     from hashlib import sha256
     parser = contract_spec()
@@ -83,10 +105,6 @@ def collect(local):
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         pages = dict(pool.map(visit, paths))
-    redirects = {}
-    for host, path in (("www." + SITE, "/"), ("www." + SITE, "/fr/"), (SITE, "/fr/"), (SITE, "/en")):
-        status, headers, _ = read_response(host, path, local)
-        redirects[host + path] = [status, headers.get("location", [])]
     fixture = KIT / "adsense-reference.json"
     if not fixture.exists():
         fixture = KIT.parents[1] / "tests/fixtures/adsense-production-20261117.json"
@@ -95,7 +113,7 @@ def collect(local):
     absent = set(pages) - present
     require(len(present) == 114 and present == set(reference["present"])
             and len(absent) == 40 and absent == set(reference["absent"]), "Périmètre AdSense 114/40 modifié")
-    return {"assets": assets, "pages": pages, "redirects": redirects}
+    return {"assets": assets, "pages": pages, "redirects": redirects(local)}
 
 
 def check(reference, candidate):

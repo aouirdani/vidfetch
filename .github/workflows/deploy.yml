@@ -40,29 +40,6 @@ jobs:
       - run: npm run check:release
       - name: SEO, human review and protected engines on the actual archive
         run: npm run seo-check
-      - name: Activate with existing health checks and automatic rollback
-        id: activate
-        env:
-          DEPLOY_HOST: 15.235.127.165
-          DEPLOY_USER: vidfetch-deploy
-          DEPLOY_SSH_KEY: ${{ secrets.OVH_DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.OVH_DEPLOY_KNOWN_HOSTS }}
-          DEPLOY_ARCHIVE: build/release-${{ github.sha }}.tgz
-        run: sh scripts/ovh/deploy.sh
-      - name: Public production check (154 routes, exact 114/40 AdSense scope and 404)
-        id: public
-        run: python3 scripts/release/public_contract.py --snapshot build/preflight/checked-release.json --subset --release "$GITHUB_SHA"
-      - name: Automatically restore predecessor if the public check fails
-        if: failure() && steps.activate.outcome == 'success' && steps.public.outcome == 'failure'
-        env:
-          DEPLOY_HOST: 15.235.127.165
-          DEPLOY_USER: vidfetch-deploy
-          DEPLOY_SSH_KEY: ${{ secrets.OVH_DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.OVH_DEPLOY_KNOWN_HOSTS }}
-          DEPLOY_OPERATION: rollback
-        run: |
-          sh scripts/ovh/deploy.sh
-          python3 scripts/release/public_contract.py --snapshot build/preflight/production.json --subset --release-from-snapshot
       - name: Package the validated frontend with the isolated home worker and gateway
         run: |
           node backend/tests/run.mjs --home
@@ -71,6 +48,8 @@ jobs:
           trap 'rm -rf -- "$clean_release"' EXIT
           tar -xzf "build/release-${GITHUB_SHA}.tgz" -C "$clean_release"
           node deploy/home/build-release.mjs --from-ovh "$clean_release"
+          python3 -B deploy/home/seo_manifest.py --embed "build/home-releases/${GITHUB_SHA}/manifest.json" \
+            --snapshot build/preflight/checked-release.json --release "$GITHUB_SHA"
           tar -czf "build/vidfetch-home-${GITHUB_SHA}.tgz" -C "build/home-releases/${GITHUB_SHA}" .
           PYTHONPATH=deploy/home python3 -B - "build/vidfetch-home-${GITHUB_SHA}.tgz" "$GITHUB_SHA" <<'PY'
           import sys, tempfile
@@ -87,6 +66,14 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
+      - name: Keep the OVH origin current with its guarded promotion
+        env:
+          DEPLOY_HOST: 15.235.127.165
+          DEPLOY_USER: vidfetch-deploy
+          DEPLOY_SSH_KEY: ${{ secrets.OVH_DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.OVH_DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_ARCHIVE: build/release-${{ github.sha }}.tgz
+        run: sh scripts/ovh/deploy.sh
       - name: Deployment result
         if: always()
         env:
@@ -128,3 +115,36 @@ jobs:
               --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
               --title "VidFetch home ${GITHUB_SHA:0:12}" --notes "Commit de production : $GITHUB_SHA"
           fi
+  public-check:
+    needs: [production, home-release]
+    if: always() && needs.production.result == 'success'
+    runs-on: ubuntu-24.04
+    environment: Production
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Audit the public release against the signed home archive
+        id: public
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOME_RELEASE_STATUS: ${{ needs.home-release.result }}
+        run: |
+          test "$HOME_RELEASE_STATUS" = success
+          archive="vidfetch-home-${GITHUB_SHA}.tgz"
+          gh release download "home-${GITHUB_SHA}" --repo "$GITHUB_REPOSITORY" --pattern "$archive*"
+          sha256sum "$archive" | cmp -s -- "$archive.sha256" -
+          gh attestation verify "$archive" --bundle "$archive.sigstore.jsonl" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/deploy.yml" --source-ref refs/heads/main \
+            --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          python3 -B deploy/home/seo_manifest.py --archive "$archive" --release "$GITHUB_SHA" --wait 195
+      - name: Restore OVH if publication or the public check failed
+        if: failure() && steps.public.outcome == 'failure'
+        env:
+          DEPLOY_HOST: 15.235.127.165
+          DEPLOY_USER: vidfetch-deploy
+          DEPLOY_SSH_KEY: ${{ secrets.OVH_DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.OVH_DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_OPERATION: rollback
+        run: sh scripts/ovh/deploy.sh

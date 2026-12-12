@@ -37,7 +37,7 @@ def href(value):
 class Page(HTMLParser):
     def __init__(self, path='/'):
         super().__init__(convert_charrefs=True)
-        self.data = dict(title=[], h1=[], description=[], canonical=[], hreflang={}, robots=[], adsense=[], json=[], links={})
+        self.data = dict(title=[], h1=[], description=[], canonical=[], hreflang={}, robots=[], googlebot=[], adsense=[], json=[], links={})
         self.capture = None
         self.parts = []
         self.json_script = False
@@ -59,7 +59,8 @@ class Page(HTMLParser):
         if tag in ('title', 'h1'):
             self.capture, self.parts = tag, []
         if tag == 'meta':
-            key = {'description': 'description', 'robots': 'robots', 'google-adsense-account': 'adsense'}.get(a.get('name', '').lower())
+            key = {'description': 'description', 'robots': 'robots', 'googlebot': 'googlebot',
+                   'google-adsense-account': 'adsense'}.get(a.get('name', '').lower())
             if key:
                 self.data[key].append(a.get('content', ''))
         if tag == 'link':
@@ -207,6 +208,7 @@ def page(base, path, xml_alternates, *, indexable=True):
     assert data['canonical'] == [ORIGIN + path], (path, 'canonical')
     assert data['robots'] == (['index, follow'] if indexable else ['noindex, follow']), (path, 'robots attendu')
     if indexable:
+        assert not any(re.search(r'noindex|\bnone\b', value, re.I) for value in data['googlebot']), (path, 'googlebot')
         assert data['hreflang'] == xml_alternates, (path, 'sitemap/head hreflang')
         assert data['hreflang'].get('x-default') == data['hreflang'].get('en') and data['hreflang'].get('en'), path
     else:

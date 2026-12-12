@@ -1,4 +1,5 @@
 import io
+import json
 import os
 import subprocess
 import sys
@@ -71,12 +72,13 @@ class PullTest(unittest.TestCase):
                                             expected_release=self.commit)
             self.assertEqual(list(dest.iterdir()), [archive])
 
-    def test_failed_local_audit_rolls_back_the_candidate(self):
+    def test_failed_public_audit_rolls_back_the_candidate(self):
         with (tempfile.TemporaryDirectory() as folder, patch.object(pull, "PULL", Path(folder)),
               patch.object(pull, "PENDING", Path(folder) / "pending.json"), patch.object(pull, "RELEASES", Path(folder)),
               patch.object(pull, "restart") as restart, patch.object(pull.isolation, "assert_profile"),
               patch.object(pull.release, "activate") as switch, patch.object(pull.services, "snapshot"),
-              patch.object(pull.services, "intact"), patch.object(pull.seo, "compare", side_effect=KitError("Écart SEO"))):
+              patch.object(pull.services, "intact"), patch.object(pull.seo, "redirects", return_value={}),
+              patch.object(pull.seo_manifest, "audit", side_effect=[None, KitError("Écart SEO")]) as audit):
             previous = Path(folder) / ("0" * 40)
             previous.mkdir()
             target = Path(folder) / self.commit
@@ -84,5 +86,35 @@ class PullTest(unittest.TestCase):
                 pull.promote(target, previous, {})
             self.assertEqual([call.args for call in switch.call_args_list], [(target,), (previous,)])
             self.assertEqual([call.args for call in restart.call_args_list], [(target.name,), (previous.name,)])
+            self.assertEqual([call.kwargs["local"] for call in audit.call_args_list], [True, False])
             self.assertFalse(pull.PENDING.exists())
             self.assertEqual(pull.load(Path(folder) / "rejected.json")["release"], target.name)
+
+    def test_failed_ci_confirmation_rolls_back_after_both_origin_audits(self):
+        with (tempfile.TemporaryDirectory() as folder, patch.object(pull, "PULL", Path(folder)),
+              patch.object(pull, "PENDING", Path(folder) / "pending.json"), patch.object(pull, "RELEASES", Path(folder)),
+              patch.object(pull, "restart"), patch.object(pull.isolation, "assert_profile"),
+              patch.object(pull.release, "activate") as switch, patch.object(pull.services, "snapshot"),
+              patch.object(pull.services, "intact"), patch.object(pull.seo, "redirects", return_value={}),
+              patch.object(pull.seo_manifest, "audit") as audit,
+              patch.object(pull, "await_production_check", side_effect=KitError("CI rejette"))):
+            previous = Path(folder) / ("0" * 40)
+            previous.mkdir()
+            target = Path(folder) / self.commit
+            with self.assertRaisesRegex(KitError, "CI rejette"):
+                pull.promote(target, previous, {})
+            self.assertEqual(audit.call_count, 2)
+            self.assertEqual([call.args for call in switch.call_args_list], [(target,), (previous,)])
+            self.assertFalse(pull.PENDING.exists())
+
+    def test_production_confirmation_is_bound_to_commit_and_main_workflow(self):
+        run = {"head_sha": self.commit, "path": ".github/workflows/deploy.yml",
+               "event": "push", "head_branch": "main", "status": "completed", "conclusion": "success"}
+        for change in ({}, {"conclusion": "failure"}, {"head_sha": "f" * 40}, {"event": "pull_request"}):
+            data = json.dumps({"workflow_runs": [run | change]})
+            with self.subTest(change=change), patch.object(pull, "command", return_value=subprocess.CompletedProcess([], 0, data)):
+                if change:
+                    with self.assertRaises(KitError):
+                        pull.await_production_check(self.commit, timeout=0)
+                else:
+                    pull.await_production_check(self.commit, timeout=0)

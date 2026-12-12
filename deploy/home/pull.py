@@ -2,18 +2,21 @@
 """Pull and promote the attested main release using only the installed kit."""
 
 import argparse
+import json
 import os
 import re
 import signal
 import sys
 import tarfile
 import tempfile
+import time
 from pathlib import Path
 
 import control
 import isolation
 import release
 import seo
+import seo_manifest
 import services
 from common import BASE, STATE, WEB, GATEWAY, WORKER, KitError, command, load, lock, require, save, unit
 
@@ -66,6 +69,27 @@ def verify(archive, checksums, bundle, commit):
     return match[1]
 
 
+def await_production_check(commit, timeout=165):
+    endpoint = (f"https://api.github.com/repos/{REPO}/actions/workflows/deploy.yml/runs"
+                f"?head_sha={commit}&event=push&branch=main&per_page=5")
+    deadline = time.monotonic() + timeout
+    while True:
+        result = command("/usr/bin/curl", "-q", "--silent", "--noproxy", "*", "--proto", "=https",
+                         "--max-time", "8", "--max-filesize", str(256 * 1024), "--fail",
+                         "--header", "Accept: application/vnd.github+json", endpoint,
+                         env=network_environment(), timeout=10, check=False)
+        if result.returncode == 0:
+            data = json.loads(result.stdout)
+            runs = [run for run in data["workflow_runs"] if run.get("head_sha") == commit
+                    and run.get("path") == ".github/workflows/deploy.yml"
+                    and run.get("event") == "push" and run.get("head_branch") == "main"]
+            if runs and runs[0]["status"] == "completed":
+                require(runs[0]["conclusion"] == "success", "Le contrôle public de production a rejeté la release")
+                return
+        require(time.monotonic() < deadline, "La CI n’a pas confirmé le contrôle public à temps")
+        time.sleep(5)
+
+
 def current_release():
     current = BASE / "current"
     require(current.is_symlink(), "Lien courant introuvable")
@@ -104,13 +128,17 @@ def recover(*, at_boot=False):
     print(f"<4>Retour VidFetch à {previous}", flush=True)
 
 
-def promote(target, previous, reference):
+def promote(target, previous, candidate):
     before = services.snapshot()
+    redirects = {local: seo.redirects(local) for local in (True, False)}
     save(PENDING, {"previous": previous.name, "candidate": target.name})
     try:
         release.activate(target)
         restart(target.name)
-        seo.compare(reference=reference)
+        for local in (True, False):
+            seo_manifest.audit(candidate, local=local, wait=25 if not local else 0)
+            require(seo.redirects(local) == redirects[local], "Redirections publiques différentes")
+        await_production_check(target.name)
         services.intact(before)
     except BaseException:
         # Keep the rejected commit from restarting the live services every minute.
@@ -144,9 +172,15 @@ def pull():
         digest = verify(archive, checksums, bundle, commit)
         if main_commit() != commit:
             return
-        reference = seo.collect(False)
         target = release.unpack_release(archive, digest, RELEASES, expected_release=commit)
-        promote(target, previous, reference)
+        try:
+            candidate = seo_manifest.from_release(target)
+            reference = seo_manifest.from_release(previous)
+            seo_manifest.check_transition(reference, candidate)
+        except (KitError, OSError, ValueError, KeyError, TypeError):
+            save(rejected, {"release": commit})
+            raise
+        promote(target, previous, candidate)
 
 
 def interrupted(_number, _frame):
@@ -183,7 +217,7 @@ def main():
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (KitError, OSError, ValueError, KeyError, tarfile.TarError) as error:
+    except (KitError, OSError, ValueError, KeyError, TypeError, tarfile.TarError) as error:
         message = str(error) if isinstance(error, KitError) else type(error).__name__
         print(f"<3>ALERTE VidFetch pull : {message}", file=sys.stderr, flush=True)
         raise SystemExit(1) from None
