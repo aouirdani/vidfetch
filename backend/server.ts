@@ -22,10 +22,12 @@ const defaults = {
 };
 const engineDefaults = { engineStatus, ytDlpBinary, ffmpegBinary, engineContext, dumpJson, assertPublicUrl, validateMediaDestinations };
 type State = "ready" | "streaming" | "completed" | "failed" | "aborted" | "expired";
+type TerminalState = Exclude<State, "ready" | "streaming">;
+type TransferFinished = { status: TerminalState; bytes: number; duration_ms: number };
 type TransferStatus = { status: State; bytes: number; error: string | null; updated: number };
 type Process = ReturnType<typeof startEngineProcess>;
 type Work = {
-  token: string; controller: AbortController; processes: Process[];
+  token: string; controller: AbortController; processes: Process[]; startedAt: number;
   cleanup?: () => Promise<void>; output?: Readable; timer: NodeJS.Timeout;
   dispose: () => Promise<void>;
 };
@@ -94,6 +96,7 @@ function disposition(filename: string) {
 /** Dependencies and short limits are injectable for tests; HTTP cannot change them. */
 export function createBackend(options: {
   limits?: Partial<typeof defaults>; engine?: Partial<typeof engineDefaults>;
+  onTransferFinished?: (entry: TransferFinished) => void;
 } = {}) {
   const limits = { ...defaults, ...options.limits };
   const engine = { ...engineDefaults, ...options.engine };
@@ -108,6 +111,11 @@ export function createBackend(options: {
     prune();
     statuses.set(token, { status, bytes, error, updated: Date.now() });
   };
+  const finishTransfer = (work: Work, status: TerminalState, bytes: number, error: string | null = null) => {
+    setStatus(work.token, status, bytes, error);
+    try { options.onTransferFinished?.({ status, bytes, duration_ms: Math.round(performance.now() - work.startedAt) }); }
+    catch { /* Telemetry must not change the transfer result. */ }
+  };
   const prune = () => {
     for (const [token, status] of statuses) if (Date.now() - status.updated >= limits.statusMs) statuses.delete(token);
     for (const [key, entry] of metadata) if (Date.now() >= entry.expires) metadata.delete(key);
@@ -119,7 +127,7 @@ export function createBackend(options: {
     const controller = new AbortController();
     let disposal: Promise<void> | undefined;
     const work: Work = {
-      token: randomUUID(), controller, processes: [],
+      token: randomUUID(), controller, processes: [], startedAt: performance.now(),
       timer: setTimeout(() => controller.abort(new EngineError("TIMEOUT", "Maximum operation duration exceeded.", 504)), limits.operationMs),
       dispose: () => disposal ??= (async () => {
         clearTimeout(work.timer);
@@ -164,7 +172,7 @@ export function createBackend(options: {
     const ticket = tickets.get(token);
     if (!ticket) return; // A reused or unknown token must never overwrite another status.
     tickets.delete(token); clearTimeout(ticket.timer);
-    setStatus(token, "expired", 0, "Download ticket expired.");
+    finishTransfer(ticket.work, "expired", 0, "Download ticket expired.");
     ticket.work.controller.abort(new EngineError("EXPIRED", "Download ticket expired.", 404));
     void ticket.work.dispose();
   };
@@ -234,7 +242,7 @@ export function createBackend(options: {
         if (!tickets.has(work.token)) return;
         tickets.delete(work.token); clearTimeout(ticket.timer);
         const reason = work.controller.signal.reason;
-        setStatus(work.token, "failed", 0, isEngineError(reason) ? reason.message : "Download failed.");
+        finishTransfer(work, "failed", 0, isEngineError(reason) ? reason.message : "Download failed.");
         void work.dispose();
       }, { once: true });
       work.controller.signal.throwIfAborted();
@@ -292,10 +300,10 @@ export function createBackend(options: {
       const flushed = finished(res, { cleanup: true });
       res.end();
       await cancellable(flushed, work.controller.signal);
-      setStatus(work.token, "completed", bytes);
+      finishTransfer(work, "completed", bytes);
     } catch (error) {
       const disconnected = res.destroyed && (!isEngineError(error) || error.message === "Client disconnected.");
-      setStatus(work.token, disconnected ? "aborted" : "failed", bytes, disconnected ? "Client disconnected." : isEngineError(error) ? error.message : "Streaming failed.");
+      finishTransfer(work, disconnected ? "aborted" : "failed", bytes, disconnected ? "Client disconnected." : isEngineError(error) ? error.message : "Streaming failed.");
       if (!res.destroyed) res.destroy();
     } finally {
       detach(); if (idleTimer) clearTimeout(idleTimer);
@@ -360,7 +368,10 @@ export function createBackend(options: {
   sweeper.unref();
   const shutdown = async () => {
     clearInterval(sweeper);
-    for (const ticket of tickets.values()) clearTimeout(ticket.timer);
+    for (const ticket of tickets.values()) {
+      clearTimeout(ticket.timer);
+      finishTransfer(ticket.work, "aborted", 0, "Backend stopped.");
+    }
     tickets.clear();
     metadata.clear();
     for (const work of active) work.controller.abort(new EngineError("TIMEOUT", "Backend stopped.", 504));
