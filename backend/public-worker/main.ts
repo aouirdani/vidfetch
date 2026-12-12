@@ -11,6 +11,8 @@ const options = {
   engine: { engineStatus: () => ({ ...engineStatus(), isolationProfile: verifyIsolationProfile(profile) }) },
   onTransferFinished: (entry: { status: string; bytes: number; duration_ms: number }) =>
     console.log(JSON.stringify({ event: "vidfetch_engine_transfer", ...entry })),
+  onPublicMeasurement: (entry: { status: string; bytes: number; bucket: string; media_ms: number | null; prepare_ms: number | null }) =>
+    console.log(JSON.stringify({ event: "vidfetch_public_measurement_v1", ...entry })),
 };
 const app = createBackend(options);
 app.server.listen(8788,"127.0.0.1");

@@ -13,7 +13,7 @@ index f2864e2..dd5d34c 100644
  app.server.listen(8789, "127.0.0.1", () => console.log("[vidfetch] authenticated gateway listening on loopback"));
  app.server.on("error", () => { console.error("[vidfetch] gateway listener failed"); void app.shutdown(); process.exitCode=1; });
 diff --git a/backend/gateway/server.ts b/backend/gateway/server.ts
-index 822f52b..52fa71c 100644
+index 822f52b..da2a6ee 100644
 --- a/backend/gateway/server.ts
 +++ b/backend/gateway/server.ts
 @@ -19,6 +19,8 @@ export function createGateway(options: {
@@ -89,11 +89,22 @@ index 822f52b..52fa71c 100644
        const proof = verifyProof(typeof req.headers["x-vidfetch-proof"] === "string" ? req.headers["x-vidfetch-proof"] : "", claims.key, { method, path: url.pathname + url.search, body, token: grant });
        options.ledger.useProof(claims.sub, proof.jti);
        let claimed=false;
+@@ -256,7 +268,9 @@ export function createGateway(options: {
+       }
+       if (path === "/api/download") quota = options.ledger.reserve(ip, claims.sub, maxBytes);
+       // Never trust an owner supplied in the browser body (or a queued body).
+-      body = Buffer.from(JSON.stringify({ ...payload, owner: claims.sub }));
++      const measurePublicTransfer = path === "/api/download" &&
++        (requestOrigin === "https://vidfetch.app" || requestOrigin === "https://dl.vidfetch.app");
++      body = Buffer.from(JSON.stringify({ ...payload, owner: claims.sub, measurePublicTransfer }));
+       const reply = await upstreamJson(path, method, body, controller.signal);
+       if (path === "/api/download" && reply.status === 201 && reply.data.ok === true) {
+         if (typeof reply.data.token !== "string" || !/^[a-f0-9-]{36}$/.test(reply.data.token)) throw new AccessError("UPSTREAM_INVALID", 502);
 diff --git a/backend/gateway/tests.test.ts b/backend/gateway/tests.test.ts
-index 4586332..888037b 100644
+index 4586332..b9b51f8 100644
 --- a/backend/gateway/tests.test.ts
 +++ b/backend/gateway/tests.test.ts
-@@ -121,6 +121,99 @@ test("deployment diagnostics require service authentication and drain refuses ne
+@@ -121,6 +121,120 @@ test("deployment diagnostics require service authentication and drain refuses ne
    } finally { await gateway.shutdown(); }
  });
 
@@ -143,20 +154,27 @@ index 4586332..888037b 100644
 +test("the home gateway scopes both recipe modes and their grants to the recipe hostname", async () => {
 +  const site = "https://vidfetch.app", media = "https://dl.vidfetch.app", recipe = "https://recette.vidfetch.app";
 +  const secret = randomBytes(32), folder = await mkdtemp(resolve("backend/artifacts/recipe-gateway-"));
-+  const engine = createServer((_req, res) => res.end('{"ok":true,"engine":{"isolationProfile":"vidfetch-netns-v1"}}'));
++  const flags: unknown[] = [];
++  const engine = createServer((req, res) => {
++    if (req.method === "POST") {
++      let body = "";
++      req.on("data", chunk => { body += chunk; });
++      req.on("end", () => { flags.push(JSON.parse(body).measurePublicTransfer); res.end('{"ok":false}'); });
++    } else res.end('{"ok":true,"engine":{"isolationProfile":"vidfetch-netns-v1"}}');
++  });
 +  engine.listen(0, "127.0.0.1"); await once(engine, "listening");
 +  const engineAddress = engine.address(); assert(engineAddress && typeof engineAddress !== "string");
 +  const gateway = createGateway({ origin: media, recipeOrigin: recipe, sites: [site], key: secret,
 +    backend: `http://127.0.0.1:${engineAddress.port}`, ledger: new GatewayLedger(resolve(folder, "quota.sqlite")) });
 +  gateway.server.listen(0, "127.0.0.1"); await once(gateway.server, "listening");
 +  const address = gateway.server.address(); assert(address && typeof address !== "string");
-+  const send = (target: string, origin: string, path: string, headers = {}, method = "GET") => new Promise<Response>((done, reject) => {
++  const send = (target: string, origin: string, path: string, headers = {}, method = "GET", data?: string) => new Promise<Response>((done, reject) => {
 +    const req = httpRequest(`http://127.0.0.1:${address.port}${path}`, { method, headers: {
 +      Host: new URL(target).host, Origin: origin, "Sec-Fetch-Site": "same-origin", "X-Forwarded-Proto": "https",
 +      "X-Forwarded-For": "203.0.113.74", ...headers,
 +    } }, res => done(new Response(res.statusCode === 204 ? null : Readable.toWeb(res) as unknown as BodyInit,
 +      { status: res.statusCode, headers: res.headers as HeadersInit })));
-+    req.on("error", reject); req.end();
++    req.on("error", reject); req.end(data);
 +  });
 +  const makeClient = async (siteOrigin: string, gatewayOrigin: string) => {
 +    const issuer = createAccessIssuer({ key: secret, siteOrigin, gatewayOrigin, verifyChallenge: async token => token === "recipe-fixture" });
@@ -180,6 +198,20 @@ index 4586332..888037b 100644
 +    assert.equal((await send(site, recipe, "/api/transfer/health", {}, "OPTIONS")).status, 403);
 +    assert.equal((await send(media, site, "/api/health", await signed(staging, "/api/health"))).status, 401);
 +    assert.equal((await send(media, site, "/api/health", await signed(production, "/api/health"))).status, 200);
++    for (const [target, origin, client, path] of [
++      [recipe, recipe, staging, "/api/transfer/download"],
++      [media, site, production, "/api/download"],
++      [site, site, production, "/api/transfer/download"],
++    ] as const) {
++      const body = JSON.stringify({ url: "https://www.tiktok.com/@fixture/video/7000000000000000000",
++        type: "video", format_id: "18", measurePublicTransfer: target === recipe });
++      const grant = await client.grant();
++      const proof = await client.proof("POST", path, body, grant);
++      const response = await send(target, origin, path, { Authorization: `Bearer ${grant}`, "X-VidFetch-Proof": proof,
++        "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) }, "POST", body);
++      assert.equal(response.status, 200);
++    }
++    assert.deepEqual(flags, [false, true, true]);
 +    const helper = await send(recipe, recipe, "/download-helper");
 +    assert.equal(helper.status, 200);
 +    assert.match(await helper.text(), /const allowed=\["https:\/\/recette\.vidfetch\.app"\]/);
