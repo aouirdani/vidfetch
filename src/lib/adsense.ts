@@ -27,9 +27,10 @@ export const ADVERTISING_PRIVACY: Record<Locale, string> = {
 
 /**
  * Pages that declare the AdSense publisher account: indexable pages with publisher content (the homes, the approved platform pages and
- * published guides). Never a 404, a noindex draft or the legal page: Google Publisher Policies exclude ads on screens
+ * published guides). Forms and policy notices are also excluded. Google Publisher Policies exclude ads on screens
  * without publisher content, under construction, or used for navigation or alerts.
  */
 export function showsAds(page: Pick<SitePage, "indexable" | "identity"> | undefined): boolean {
-  return !!page?.indexable && page.identity.kind !== "legal" && page.identity.kind !== "local-tool";
+  if (!page?.indexable || page.identity.kind === "legal" || page.identity.kind === "local-tool") return false;
+  return page.identity.kind !== "trust" || page.identity.id === "about" || page.identity.id === "privacy";
 }

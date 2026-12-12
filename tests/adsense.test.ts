@@ -2,7 +2,11 @@ import { clientMessages } from "../src/i18n/client-messages";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ADSENSE_CLIENT, ADSENSE_DEFERRED_LOADER, ADSENSE_DEFERRED_LOADING_ENABLED, ADSENSE_SCRIPT, ADVERTISING_PRIVACY } from "../src/lib/adsense";
+import { ADSENSE_CLIENT, ADSENSE_DEFERRED_LOADER, ADSENSE_DEFERRED_LOADING_ENABLED, ADSENSE_SCRIPT, ADVERTISING_PRIVACY, showsAds } from "../src/lib/adsense";
+import { languageAlternates, sitePages } from "../src/lib/site-pages";
+import sitemap from "../src/app/sitemap";
+import baseline from "./fixtures/adsense-production-20261117.json";
+import lot1 from "./fixtures/adsense-lot1.json";
 import { LOCALES } from "../src/i18n/config";
 import { dictionaries } from "../src/i18n/dictionaries";
 
@@ -20,6 +24,20 @@ test("indexable content pages declare the publisher without loading the AdSense 
 
 test("ads.txt authorises exactly this publisher for Google", () => {
   assert.equal(readFileSync("public/ads.txt", "utf8"), `google.com, ${ADSENSE_CLIENT.replace(/^ca-/, "")}, DIRECT, f08c47fec0942fa0\n`);
+});
+
+test("lot 1 keeps every public URL, delists only the short guide indexes, and narrows AdSense exactly", () => {
+  const pages = sitePages();
+  const path = (value: string) => new URL(value, "https://vidfetch.app").pathname;
+  const prior = [...baseline.present, ...baseline.absent].sort();
+  assert.deepEqual(pages.map(page => path(page.path)).sort(), prior);
+  assert.deepEqual(pages.filter(page => !page.indexable).map(page => path(page.path)).sort(), lot1.noindexGuideIndexes);
+  const excluded = new Set([...lot1.noindexGuideIndexes, ...lot1.withoutAdSense]);
+  assert.deepEqual(pages.filter(showsAds).map(page => path(page.path)).sort(), baseline.present.filter(url => !excluded.has(url)).sort());
+  assert.deepEqual(sitemap().map(entry => path(entry.url)).sort(), prior.filter(url => !lot1.noindexGuideIndexes.includes(url)));
+  const englishIndex = pages.find(page => page.path === "/blog")!;
+  assert.deepEqual(languageAlternates(englishIndex), { en: "https://vidfetch.app/blog", "x-default": "https://vidfetch.app/blog" });
+  for (const page of pages.filter(page => !page.indexable)) assert.deepEqual(languageAlternates(page), {});
 });
 
 test("the privacy notice accurately says ads are not currently displayed in all languages", () => {

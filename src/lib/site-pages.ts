@@ -6,9 +6,12 @@ import { availablePlatformPages, platformPagePath } from "./platform-pages";
 import { availableTrustPages, trustPath, type TrustId } from "./trust-pages";
 export type PageIdentity = {kind:"trust";id:TrustId} | {kind:"local-tool";id:LocalToolId} | { kind: "home" } | { kind: "blog" } | { kind: "legal" } | { kind: "guide"; id: string } | { kind: "platform"; id: string };
 export type SitePage = { locale: Locale; identity: PageIdentity; path: string; indexable: boolean };
+export function hasIndexableGuideIndex(locale: Locale) {
+  return availableGuides(locale).length >= 5;
+}
 function canIndex(identity: PageIdentity, locale: Locale) {
   if (identity.kind === "platform") return availablePlatformPages(locale).some(entry => entry.id === identity.id);
-  if (identity.kind === "blog") return guides(locale).some(isPublishedGuide);
+  if (identity.kind === "blog") return hasIndexableGuideIndex(locale);
   if (identity.kind === "guide") return isPublishedGuide(guides(locale).find(g => g.id === identity.id)!);
   return true;
 }

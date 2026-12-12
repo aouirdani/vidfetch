@@ -2,14 +2,13 @@ import {toolLinks,TOOLS_LABEL} from "@/local-tools/catalogue";
 import { dictionary } from "@/i18n/dictionaries";
 import { MENU_LABELS, TRUST_MENU_LABELS, HEADER_LINKS } from "@/i18n/navigation-labels";
 import { homePath, sectionPath, type Locale } from "@/i18n/config";
-import type { PageIdentity } from "@/lib/site-pages";
-import { availableGuides } from "@/lib/guides";
+import { hasIndexableGuideIndex, type PageIdentity } from "@/lib/site-pages";
 import { navigationPlatformLinks } from "@/lib/platform-pages";
 import { HeaderMenuController } from "./HeaderMenuController";
 import { LanguageSelector } from "./LanguageSelector";
 import { trustNavigation } from "@/lib/trust-pages";
 export function Header({ locale, identity }: { locale: Locale; identity: PageIdentity }) {
-  const d = dictionary(locale), home = homePath(locale), guides = availableGuides(locale).length > 0, platformPages = navigationPlatformLinks(locale).filter(tool => !tool.hrefLang);
+  const d = dictionary(locale), home = homePath(locale), guides = hasIndexableGuideIndex(locale), platformPages = navigationPlatformLinks(locale).filter(tool => !tool.hrefLang);
   const short = HEADER_LINKS[locale];
   const trust = trustNavigation(locale).filter(p => p.id === "about" || p.id === "contact");
   // The header links only pages in its own language; the footer also lists the English pages, marked as such.

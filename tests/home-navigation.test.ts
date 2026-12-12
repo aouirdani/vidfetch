@@ -9,7 +9,7 @@ import { CONTACTS, withOfficialContacts } from "../src/lib/contact";
 import { dictionaries } from "../src/i18n/dictionaries";
 import { showsAds } from "../src/lib/adsense";
 import { availablePlatformPages, approvedPlatformCopy, englishPlatformLinks, navigationPlatformLinks, platformCandidates } from "../src/lib/platform-pages";
-import { resolvePage, sitePages } from "../src/lib/site-pages";
+import { hasIndexableGuideIndex, resolvePage, sitePages } from "../src/lib/site-pages";
 import { localizedMetadata } from "../src/lib/localized-seo";
 import { availableGuides } from "../src/lib/guides";
 import { detectPlatform } from "../src/lib/platforms";
@@ -60,16 +60,17 @@ describe("navigation", () => {
     assert.match(footer, /hrefLang=\{tool\.hrefLang\}/);
   });
 
-  it("never links an empty guide index: Guides appears only in a language with guides to show", () => {
+  it("keeps existing guide indexes reachable and links only indexes with at least five guides in the menu", () => {
     for (const locale of LOCALES) {
-      const has = availableGuides(locale).length > 0;
-      assert.equal(has, true, locale);
-      assert.equal(sitePages().some(p => p.locale === locale && p.identity.kind === "blog"), has, locale);
+      assert.equal(availableGuides(locale).length, locale === "en" ? 13 : 3, locale);
+      const index = sitePages().find(page => page.locale === locale && page.identity.kind === "blog")!;
+      assert.equal(index.indexable, locale === "en", locale);
+      assert.equal(hasIndexableGuideIndex(locale), index.indexable, locale);
     }
     for (const file of ["src/components/Header.tsx", "src/components/Footer.tsx"]) {
       for (const link of source(file).match(/<(?:Link|a) href=\{sectionPath\(locale, "blog"\)\}[^>]*>/g) ?? []) {
         const at = source(file).indexOf(link);
-        assert.match(source(file).slice(Math.max(0, at - 40), at), /(guides|availableGuides\(locale\)\.length > 0) && $/, `${file}: ${link}`);
+        assert.match(source(file).slice(Math.max(0, at - 45), at), /(guides|hasIndexableGuideIndex\(locale\)) && $/, `${file}: ${link}`);
       }
     }
     assert.match(source("src/views/SiteViews.tsx"), /\{recent\.length > 0 && <section className="defer-paint mt-16">/);
@@ -129,10 +130,11 @@ describe("TikTok pages: practical sections", () => {
 });
 
 describe("AdSense publisher declaration eligibility", () => {
-  it("declares the publisher only for eligible content pages: never a 404, noindex draft, legal page or local tool", () => {
+  it("excludes noindex pages, notices, contact, terms, copyright, editorial and local tools", () => {
     for (const locale of LOCALES) {
       for (const page of sitePages().filter(p => p.locale === locale)) {
-        const expected = page.indexable && page.identity.kind !== "legal" && page.identity.kind !== "local-tool";
+        const trustExcluded = page.identity.kind === "trust" && ["contact", "terms", "copyright", "editorial"].includes(page.identity.id);
+        const expected = page.indexable && page.identity.kind !== "legal" && page.identity.kind !== "local-tool" && !trustExcluded;
         assert.equal(showsAds(page), expected, `${locale} ${page.path}`);
       }
     }

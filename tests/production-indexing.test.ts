@@ -2,27 +2,36 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import frozen from './fixtures/public-indexing-expected.json';
+import lot1 from './fixtures/adsense-lot1.json';
 import sitemap from '../src/app/sitemap';
 import { resolvePage, languageAlternates } from '../src/lib/site-pages';
 import { localizedMetadata } from '../src/lib/localized-seo';
 import { guides, isLegacyPublishedGuide, isPublishedGuide, isReviewedGuide, guideSchema, type Guide } from '../src/lib/guides';
 import type { Locale } from '../src/i18n/config';
 
-// This snapshot is the deployed 106-URL baseline. New URLs must never replace or shrink it.
-test('all 106 production sitemap URLs remain indexable with identical canonical and reciprocal hreflang', () => {
+test('all 106 baseline URLs stay public with the same canonical and the approved indexation scope', () => {
   assert.equal(Object.keys(frozen.indexable).length, 106);
   assert.equal(Object.keys(frozen.pages).length, 106);
   const current = new Map(sitemap().map(p => [p.url, p]));
+  const excluded = new Set(lot1.noindexGuideIndexes);
   for (const [path, previous] of Object.entries(frozen.pages)) {
     const entry = current.get(previous.canonical);
-    assert.ok(entry, `${path}: production URL removed from sitemap`);
     const page = resolvePage(path.split('/').filter(Boolean));
-    assert.ok(page?.indexable, `${path}: production route unpublished`);
+    assert.ok(page, `${path}: production route unpublished`);
+    const indexable = !excluded.has(new URL(previous.canonical).pathname);
+    assert.equal(page.indexable, indexable, path);
     const meta = localizedMetadata(page);
-    assert.deepEqual(meta.robots, { index: true, follow: true }, path);
+    assert.deepEqual(meta.robots, { index: indexable, follow: true }, path);
     assert.equal(meta.alternates?.canonical, previous.canonical, path);
-    assert.deepEqual(languageAlternates(page), previous.hreflang, path);
-    assert.deepEqual(entry.alternates?.languages, previous.hreflang, path);
+    const hreflang = indexable ? Object.fromEntries(Object.entries(previous.hreflang)
+      .filter(([, url]) => !excluded.has(new URL(url).pathname))) : {};
+    assert.deepEqual(languageAlternates(page), hreflang, path);
+    if (indexable) {
+      assert.ok(entry, `${path}: indexable URL missing from sitemap`);
+      assert.deepEqual(entry.alternates?.languages, hreflang, path);
+    } else {
+      assert.equal(entry, undefined, path);
+    }
   }
 });
 
