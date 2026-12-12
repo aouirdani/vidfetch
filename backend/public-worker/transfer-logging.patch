@@ -1,0 +1,132 @@
+diff --git a/backend/server.ts b/backend/server.ts
+index c4e386d..8a6c14d 100644
+--- a/backend/server.ts
++++ b/backend/server.ts
+@@ -22,10 +22,12 @@ const defaults = {
+ };
+ const engineDefaults = { engineStatus, ytDlpBinary, ffmpegBinary, engineContext, dumpJson, assertPublicUrl, validateMediaDestinations };
+ type State = "ready" | "streaming" | "completed" | "failed" | "aborted" | "expired";
++type TerminalState = Exclude<State, "ready" | "streaming">;
++type TransferFinished = { status: TerminalState; bytes: number; duration_ms: number };
+ type TransferStatus = { status: State; bytes: number; error: string | null; updated: number };
+ type Process = ReturnType<typeof startEngineProcess>;
+ type Work = {
+-  token: string; controller: AbortController; processes: Process[];
++  token: string; controller: AbortController; processes: Process[]; startedAt: number;
+   cleanup?: () => Promise<void>; output?: Readable; timer: NodeJS.Timeout;
+   dispose: () => Promise<void>;
+ };
+@@ -94,6 +96,7 @@ function disposition(filename: string) {
+ /** Dependencies and short limits are injectable for tests; HTTP cannot change them. */
+ export function createBackend(options: {
+   limits?: Partial<typeof defaults>; engine?: Partial<typeof engineDefaults>;
++  onTransferFinished?: (entry: TransferFinished) => void;
+ } = {}) {
+   const limits = { ...defaults, ...options.limits };
+   const engine = { ...engineDefaults, ...options.engine };
+@@ -108,6 +111,11 @@ export function createBackend(options: {
+     prune();
+     statuses.set(token, { status, bytes, error, updated: Date.now() });
+   };
++  const finishTransfer = (work: Work, status: TerminalState, bytes: number, error: string | null = null) => {
++    setStatus(work.token, status, bytes, error);
++    try { options.onTransferFinished?.({ status, bytes, duration_ms: Math.round(performance.now() - work.startedAt) }); }
++    catch { /* Telemetry must not change the transfer result. */ }
++  };
+   const prune = () => {
+     for (const [token, status] of statuses) if (Date.now() - status.updated >= limits.statusMs) statuses.delete(token);
+     for (const [key, entry] of metadata) if (Date.now() >= entry.expires) metadata.delete(key);
+@@ -119,7 +127,7 @@ export function createBackend(options: {
+     const controller = new AbortController();
+     let disposal: Promise<void> | undefined;
+     const work: Work = {
+-      token: randomUUID(), controller, processes: [],
++      token: randomUUID(), controller, processes: [], startedAt: performance.now(),
+       timer: setTimeout(() => controller.abort(new EngineError("TIMEOUT", "Maximum operation duration exceeded.", 504)), limits.operationMs),
+       dispose: () => disposal ??= (async () => {
+         clearTimeout(work.timer);
+@@ -164,7 +172,7 @@ export function createBackend(options: {
+     const ticket = tickets.get(token);
+     if (!ticket) return; // A reused or unknown token must never overwrite another status.
+     tickets.delete(token); clearTimeout(ticket.timer);
+-    setStatus(token, "expired", 0, "Download ticket expired.");
++    finishTransfer(ticket.work, "expired", 0, "Download ticket expired.");
+     ticket.work.controller.abort(new EngineError("EXPIRED", "Download ticket expired.", 404));
+     void ticket.work.dispose();
+   };
+@@ -234,7 +242,7 @@ export function createBackend(options: {
+         if (!tickets.has(work.token)) return;
+         tickets.delete(work.token); clearTimeout(ticket.timer);
+         const reason = work.controller.signal.reason;
+-        setStatus(work.token, "failed", 0, isEngineError(reason) ? reason.message : "Download failed.");
++        finishTransfer(work, "failed", 0, isEngineError(reason) ? reason.message : "Download failed.");
+         void work.dispose();
+       }, { once: true });
+       work.controller.signal.throwIfAborted();
+@@ -292,10 +300,10 @@ export function createBackend(options: {
+       const flushed = finished(res, { cleanup: true });
+       res.end();
+       await cancellable(flushed, work.controller.signal);
+-      setStatus(work.token, "completed", bytes);
++      finishTransfer(work, "completed", bytes);
+     } catch (error) {
+       const disconnected = res.destroyed && (!isEngineError(error) || error.message === "Client disconnected.");
+-      setStatus(work.token, disconnected ? "aborted" : "failed", bytes, disconnected ? "Client disconnected." : isEngineError(error) ? error.message : "Streaming failed.");
++      finishTransfer(work, disconnected ? "aborted" : "failed", bytes, disconnected ? "Client disconnected." : isEngineError(error) ? error.message : "Streaming failed.");
+       if (!res.destroyed) res.destroy();
+     } finally {
+       detach(); if (idleTimer) clearTimeout(idleTimer);
+@@ -360,7 +368,10 @@ export function createBackend(options: {
+   sweeper.unref();
+   const shutdown = async () => {
+     clearInterval(sweeper);
+-    for (const ticket of tickets.values()) clearTimeout(ticket.timer);
++    for (const ticket of tickets.values()) {
++      clearTimeout(ticket.timer);
++      finishTransfer(ticket.work, "aborted", 0, "Backend stopped.");
++    }
+     tickets.clear();
+     metadata.clear();
+     for (const work of active) work.controller.abort(new EngineError("TIMEOUT", "Backend stopped.", 504));
+diff --git a/backend/tests/backend.test.ts b/backend/tests/backend.test.ts
+index 6c60c5f..18a11c4 100644
+--- a/backend/tests/backend.test.ts
++++ b/backend/tests/backend.test.ts
+@@ -117,7 +117,8 @@ test("TikTok post-specific IP restriction returns its precise code without expos
+   } finally { await b.shutdown(); }
+ });
+ test("stream integrity, bytes, completed, single-use without status corruption", async () => {
+-  const b = await setup();
++  const terminal: { status: string; bytes: number; duration_ms: number }[] = [];
++  const b = await setup({ onTransferFinished: entry => terminal.push(entry) });
+   try {
+     const ready = await b.prepare();
+     assert.equal((await b.status(ready.token)).status, "ready");
+@@ -131,6 +132,9 @@ test("stream integrity, bytes, completed, single-use without status corruption",
+     assert.equal((await b.status(ready.token)).bytes, bytes);
+     assert.equal((await fetch(b.base + ready.downloadUrl)).status, 404);
+     assert.equal((await b.status(ready.token)).status, "completed");
++    assert.equal(terminal.length, 1);
++    assert.deepEqual(terminal[0], { status: "completed", bytes, duration_ms: terminal[0].duration_ms });
++    assert(Number.isInteger(terminal[0].duration_ms) && terminal[0].duration_ms >= 0);
+   } finally { await b.shutdown(); }
+ });
+ test("reservation prevents simultaneous preparation and metadata operations", async () => {
+@@ -212,13 +216,16 @@ test("timeout 504, empty stream 502, spawn failure 503, size/duration 413", asyn
+   finally { await b.shutdown(); }
+ });
+ test("a nonzero process exit after some bytes never becomes completed", async () => {
+-  const b = await setup({ engine: { dumpJson: async () => ({ raw: raw({ test_mode: "fail" }), ytDlpVersion: "test" }) } });
++  const terminal: string[] = [];
++  const b = await setup({ onTransferFinished: entry => terminal.push(entry.status),
++    engine: { dumpJson: async () => ({ raw: raw({ test_mode: "fail" }), ytDlpVersion: "test" }) } });
+   try {
+     const ready = await b.prepare();
+     try { const r = await fetch(b.base + ready.downloadUrl); for await (const _ of chunks(r.body!)) {} } catch { /* Expected truncated stream. */ }
+     await eventually(async () => (await b.status(ready.token)).status === "failed");
+     assert((await b.status(ready.token)).bytes > 0);
+     await eventually(async () => (await b.post("/api/fetch-info", { url: URL })).status === 200);
++    assert.deepEqual(terminal, ["failed"]);
+   } finally { await b.shutdown(); }
+ });
+ test("disconnect during a stalled read kills yt-dlp and its descendant", async () => {

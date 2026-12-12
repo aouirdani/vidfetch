@@ -65,6 +65,7 @@ jobs:
           python3 scripts/release/public_contract.py --snapshot build/preflight/production.json --subset --release-from-snapshot
       - name: Package the validated frontend with the isolated home worker and gateway
         run: |
+          node backend/tests/run.mjs --home
           node backend/gateway/run-tests.mjs --home
           clean_release=$(mktemp -d)
           trap 'rm -rf -- "$clean_release"' EXIT

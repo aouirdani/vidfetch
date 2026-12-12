@@ -117,8 +117,7 @@ test("TikTok post-specific IP restriction returns its precise code without expos
   } finally { await b.shutdown(); }
 });
 test("stream integrity, bytes, completed, single-use without status corruption", async () => {
-  const terminal: { status: string; bytes: number; duration_ms: number }[] = [];
-  const b = await setup({ onTransferFinished: entry => terminal.push(entry) });
+  const b = await setup();
   try {
     const ready = await b.prepare();
     assert.equal((await b.status(ready.token)).status, "ready");
@@ -132,9 +131,6 @@ test("stream integrity, bytes, completed, single-use without status corruption",
     assert.equal((await b.status(ready.token)).bytes, bytes);
     assert.equal((await fetch(b.base + ready.downloadUrl)).status, 404);
     assert.equal((await b.status(ready.token)).status, "completed");
-    assert.equal(terminal.length, 1);
-    assert.deepEqual(terminal[0], { status: "completed", bytes, duration_ms: terminal[0].duration_ms });
-    assert(Number.isInteger(terminal[0].duration_ms) && terminal[0].duration_ms >= 0);
   } finally { await b.shutdown(); }
 });
 test("reservation prevents simultaneous preparation and metadata operations", async () => {
@@ -216,16 +212,13 @@ test("timeout 504, empty stream 502, spawn failure 503, size/duration 413", asyn
   finally { await b.shutdown(); }
 });
 test("a nonzero process exit after some bytes never becomes completed", async () => {
-  const terminal: string[] = [];
-  const b = await setup({ onTransferFinished: entry => terminal.push(entry.status),
-    engine: { dumpJson: async () => ({ raw: raw({ test_mode: "fail" }), ytDlpVersion: "test" }) } });
+  const b = await setup({ engine: { dumpJson: async () => ({ raw: raw({ test_mode: "fail" }), ytDlpVersion: "test" }) } });
   try {
     const ready = await b.prepare();
     try { const r = await fetch(b.base + ready.downloadUrl); for await (const _ of chunks(r.body!)) {} } catch { /* Expected truncated stream. */ }
     await eventually(async () => (await b.status(ready.token)).status === "failed");
     assert((await b.status(ready.token)).bytes > 0);
     await eventually(async () => (await b.post("/api/fetch-info", { url: URL })).status === 200);
-    assert.deepEqual(terminal, ["failed"]);
   } finally { await b.shutdown(); }
 });
 test("disconnect during a stalled read kills yt-dlp and its descendant", async () => {
