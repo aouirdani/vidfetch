@@ -13,9 +13,8 @@ export const PUBLISHER = {
     abuse: "abuse@vidfetch.app",
   },
   host: {
-    name: "OVH SAS",
-    address: "2 rue Kellermann, 59100 Roubaix, France",
-    phone: "1007 (+33 9 72 10 10 07)",
+    address: "10 avenue du Président François Mitterrand, 91380 Chilly-Mazarin, France",
+    phone: "07 68 44 41 62",
   },
   distribution: "Cloudflare",
 } as const;

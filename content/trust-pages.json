@@ -8,28 +8,36 @@
         {
           "heading": "Publisher and purpose",
           "paragraphs": [
-            "Publisher: {name}. Country: {country}. Launch date: {launched}.",
-            "VidFetch helps you save authorised TikTok videos and work with video files you already own. Keep the original and check any new copy before using or sharing it."
+            "VidFetch is published by {name} in France. The site launched in {launched} to help you save TikTok videos you’re authorised to download and work with files you already have. In both cases, you can choose a format that suits what you want to do, find the saved copy, and check it before sharing."
           ]
         },
         {
-          "heading": "Two different workflows",
+          "heading": "Download from a TikTok link",
           "paragraphs": [
-            "The TikTok downloader sends a public video link to the server for analysis and preparation. TikTok is the only platform verified for this service. Availability depends on permissions, the source and service limits.",
-            "Video to MP3/M4A, compression, trimming and GIF creation process a file you select in your browser. The media file is not uploaded. The browser downloads the processing code from VidFetch."
+            "The TikTok downloader receives the public link you enter. Once the access check passes, the server asks TikTok which formats are available, prepares the MP4 or MP3 you chose, and streams it to your device. Your device saves the finished copy.",
+            "VidFetch keeps no permanent copy of the videos or MP3s processed on the server. Temporary resources used to prepare a transfer are released when it finishes, fails, or expires. The service also uses technical data, including quota counters, short-lived security proofs, and temporary transfer status. The privacy notice explains what that data is used for and how long it is kept.",
+            "The downloader works with public TikTok posts that the service can access. The available formats depend on the source. A transfer is limited to 256 MiB and a video to 30 minutes. A restriction on the post, an unavailable source, or a quota limit can interrupt the request."
           ]
         },
         {
-          "heading": "Boundaries",
+          "heading": "Edit a file on your device",
           "paragraphs": [
-            "No YouTube service, watermark removal or bypass of creator download restrictions is offered. A public post does not automatically grant permission to save or redistribute it.",
-            "The local tools do not offer cropping, audio normalisation, synchronisation repair or metadata removal. Format and memory support vary by browser. Contact, privacy, terms, copyright and editorial information are linked below when published."
+            "If you already have the file, you can compress it, trim it, turn it into a GIF, or extract the audio. Your browser loads the processing code from VidFetch, then reads and converts the file on your device. The selected video stays on that device throughout the conversion.",
+            "During the operation, your browser can work in memory or write an intermediate copy to its private storage on your device. That temporary file is separate from the copy you choose to save. Each tool displays its file size and duration limits. Available formats and processing capacity depend on your browser, memory, and free space. Keep the original until you’ve played the copy and checked its sound where applicable."
+          ]
+        },
+        {
+          "heading": "Copyright and reports",
+          "paragraphs": [
+            "Use your own content, works covered by a licence that permits your intended use, or files you have permission to use. Public access to a post does not grant permission to copy or redistribute it. Respect the creator’s and platform’s restrictions.",
+            "To report a use of VidFetch that affects your rights, email {abuse}. Include the original URL, the relevant VidFetch page or context, the reason for the report, and evidence of your rights or authority to act. To request removal of the original TikTok post, contact TikTok. For help using VidFetch or to suggest a correction, use the general contact page."
           ]
         },
         {
           "heading": "VidFetch editorial policy",
           "paragraphs": [
-            "Since 14 November 2026, every new guide is written with the help of AI tools, checked against official sources and real tests, then reviewed by {name} before publication; the review date is displayed. Guides published earlier are being reviewed progressively, and each page indicates its review status."
+            "Since 14 November 2026, every new guide is written with the help of AI tools, checked against official sources and real tests, then reviewed by {name} before publication; the review date is displayed. Guides published earlier are being reviewed progressively, and each page indicates its review status.",
+            "Our guides answer practical questions about formats, file size, and compatibility. When a guide draws on a test, it describes the sample file, the settings, and what was measured."
           ]
         }
       ]
@@ -97,7 +105,9 @@
         {
           "heading": "Infrastructure and verification",
           "paragraphs": [
-            "Cloudflare delivers the site and processes network requests. The download verification flow uses Cloudflare Turnstile; its widget contacts Cloudflare and the server verifies the challenge token."
+            "Download requests are processed on the publisher’s server in France.",
+            "Cloudflare delivers and protects the site. It handles network requests and provides Turnstile to verify download requests. The widget contacts Cloudflare, and the VidFetch server validates the token.",
+            "OVH SAS hosts the fallback VPS. Cloudflare and OVH SAS are VidFetch’s infrastructure processors until the VPS service ends."
           ]
         },
         {
@@ -201,30 +211,38 @@
       "description": "L’éditeur, la mission et les différences entre téléchargement TikTok sur serveur et outils vidéo sur votre appareil.",
       "sections": [
         {
-          "heading": "Éditeur et mission",
+          "heading": "Éditeur et raison d’être",
           "paragraphs": [
-            "Éditeur : {name}. Pays : {country}. Date de lancement : {launched}.",
-            "VidFetch aide à enregistrer des vidéos TikTok autorisées et à travailler sur vos propres fichiers vidéo. Gardez l’original et contrôlez chaque nouvelle copie avant de la partager."
+            "VidFetch est édité par {name}, en France. Le site, lancé en {launched}, aide à enregistrer une vidéo TikTok lorsque vous y êtes autorisé et à travailler sur les fichiers que vous avez déjà. Dans les deux cas, vous pouvez choisir le format adapté à votre usage, retrouver la copie créée et la vérifier avant de la partager."
           ]
         },
         {
-          "heading": "Deux fonctionnements",
+          "heading": "Télécharger à partir d’un lien TikTok",
           "paragraphs": [
-            "Le téléchargeur TikTok transmet un lien public au serveur pour analyser et préparer la vidéo. TikTok est la seule plateforme vérifiée pour ce service. Le résultat dépend des autorisations, de la source et des limites du service.",
-            "Les outils vidéo vers MP3/M4A, compression, découpe et GIF traitent le fichier choisi dans votre navigateur, sans l’envoyer. Le navigateur télécharge le moteur depuis VidFetch."
+            "Le téléchargeur TikTok reçoit le lien public que vous saisissez. Après le contrôle d’accès, le serveur interroge TikTok pour connaître les formats disponibles, prépare le MP4 ou le MP3 choisi et vous le transmet sous forme de flux. La copie finale est enregistrée sur votre appareil.",
+            "VidFetch ne conserve pas de copie durable des vidéos et des MP3 traités sur le serveur. Les ressources temporaires utilisées pour préparer un transfert sont libérées à la fin de l’opération, en cas d’échec ou à son expiration. Le fonctionnement du service repose aussi sur des données techniques, comme des compteurs de quotas, des preuves de sécurité à durée limitée et l’état temporaire d’un transfert. La notice de confidentialité explique leur rôle et leur durée de conservation.",
+            "Cette fonction concerne les publications TikTok publiques et accessibles au service. Les formats dépendent de la source. Un transfert est limité à 256 Mio et la vidéo à 30 minutes. Une restriction sur la publication, une indisponibilité de la source ou un quota atteint peut interrompre la demande."
           ]
         },
         {
-          "heading": "Limites",
+          "heading": "Modifier un fichier sur votre appareil",
           "paragraphs": [
-            "Aucun service YouTube, retrait de filigrane ou contournement des restrictions de téléchargement du créateur n’est proposé. Une publication publique ne donne pas automatiquement le droit de l’enregistrer ou de la redistribuer.",
-            "Les outils locaux ne proposent ni recadrage, ni normalisation audio, ni resynchronisation, ni suppression des métadonnées. Le navigateur détermine les formats utilisables. Les pages Contact, Confidentialité, Conditions, Droits d’auteur et Politique éditoriale sont liées ci-dessous lorsqu’elles sont publiées."
+            "Si vous avez déjà le fichier, vous pouvez le compresser, le découper, en faire un GIF ou en extraire l’audio. Le navigateur récupère le moteur de traitement depuis VidFetch, puis lit et convertit le fichier sur votre appareil. La vidéo choisie n’est pas envoyée à un serveur de conversion.",
+            "Pendant l’opération, le navigateur peut travailler en mémoire ou écrire une copie intermédiaire dans son espace de stockage privé sur votre appareil. Ce fichier temporaire est distinct de la copie que vous choisissez d’enregistrer. Les limites de taille et de durée sont indiquées dans chaque outil. Les formats disponibles et la capacité de traitement dépendent du navigateur, de la mémoire et de l’espace libre. Gardez l’original jusqu’à ce que vous ayez vérifié la lecture et, si nécessaire, le son de la copie."
+          ]
+        },
+        {
+          "heading": "Droits d’auteur et signalements",
+          "paragraphs": [
+            "Utilisez vos propres contenus, des œuvres sous une licence qui couvre l’usage prévu ou des fichiers pour lesquels vous avez l’autorisation requise. L’accès public à une publication ne vaut pas autorisation de la copier ou de la redistribuer. Respectez les restrictions fixées par le créateur et la plateforme.",
+            "Pour signaler un usage de VidFetch lié à vos droits, écrivez à {abuse}. Indiquez l’URL originale, la page VidFetch ou le contexte concerné, le motif du signalement et les éléments qui établissent vos droits ou votre mandat. Pour demander le retrait de la publication originale hébergée par TikTok, adressez-vous à la plateforme. Pour une question d’utilisation ou pour proposer une correction, utilisez le contact général."
           ]
         },
         {
           "heading": "Politique éditoriale de VidFetch",
           "paragraphs": [
-            "Depuis le 14 novembre 2026, chaque nouveau guide est rédigé avec l’aide d’outils d’IA, vérifié contre des sources officielles et des tests réels, puis relu par {name} avant publication ; la date de relecture est affichée. Les guides publiés auparavant sont relus progressivement, et leur page l’indique."
+            "Depuis le 14 novembre 2026, chaque nouveau guide est rédigé avec l’aide d’outils d’IA, vérifié contre des sources officielles et des tests réels, puis relu par {name} avant publication ; la date de relecture est affichée. Les guides publiés auparavant sont relus progressivement, et leur page l’indique.",
+            "Les guides répondent à des questions de format, de taille et de compatibilité. Quand un guide s’appuie sur un essai, il indique le fichier de test, les réglages utilisés et ce qui a été mesuré."
           ]
         }
       ]
@@ -292,7 +310,9 @@
         {
           "heading": "Infrastructure et vérification",
           "paragraphs": [
-            "Cloudflare distribue le site et traite des requêtes réseau. La vérification du téléchargement utilise Turnstile : le widget contacte Cloudflare et le serveur valide le jeton."
+            "Les demandes de téléchargement sont traitées sur le serveur de l’éditeur, situé en France.",
+            "Cloudflare assure la diffusion et la protection du site. Il traite les requêtes réseau et fournit Turnstile pour la vérification des demandes de téléchargement. Le widget contacte Cloudflare et le serveur de VidFetch valide le jeton.",
+            "OVH SAS héberge le VPS de secours. Cloudflare et OVH SAS sont les sous-traitants d’infrastructure de VidFetch jusqu’à la résiliation de ce VPS."
           ]
         },
         {
@@ -396,30 +416,38 @@
       "description": "Quién publica VidFetch y cómo se distinguen las descargas TikTok del procesamiento de archivos en el navegador.",
       "sections": [
         {
-          "heading": "Editor y propósito",
+          "heading": "Edición y propósito",
           "paragraphs": [
-            "Editor: {name}. País: {country}. Fecha de lanzamiento: {launched}.",
-            "VidFetch ayuda a guardar vídeos TikTok autorizados y a trabajar con archivos propios. Conserva el original y revisa cada copia antes de compartirla."
+            "VidFetch es un sitio editado por {name} en Francia. Se lanzó en {launched} para ayudarte a guardar vídeos de TikTok cuando tengas permiso y a trabajar con archivos que ya tienes. En ambos casos puedes elegir el formato que necesites y comprobar la copia antes de compartirla."
           ]
         },
         {
-          "heading": "Dos procesos",
+          "heading": "Descargar desde un enlace de TikTok",
           "paragraphs": [
-            "El descargador envía un enlace público de TikTok al servidor para analizar y preparar el vídeo. TikTok es la única plataforma verificada. El resultado depende de permisos, disponibilidad y límites.",
-            "Los conversores MP3/M4A, compresor, recortador temporal y creador de GIF procesan el archivo elegido en tu navegador, sin subirlo. El motor se descarga desde VidFetch."
+            "El descargador recibe el enlace público que introduces. Tras verificar el acceso, el servidor consulta los formatos disponibles en TikTok, prepara el MP4 o MP3 que elegiste y lo transmite a tu dispositivo, donde se guarda la copia final.",
+            "VidFetch no conserva copias permanentes de los vídeos ni de los MP3 procesados en el servidor. Los recursos temporales se liberan cuando la transferencia termina, falla o caduca. El servicio utiliza datos técnicos, como contadores de cuota, pruebas de seguridad de corta duración y el estado temporal de la transferencia. La política de privacidad explica para qué sirven y durante cuánto tiempo se conservan.",
+            "El servicio funciona con publicaciones públicas de TikTok a las que puede acceder. Los formatos dependen de la fuente. Cada transferencia admite hasta 256 MiB y el vídeo puede durar hasta 30 minutos. Una restricción de la publicación, una interrupción de la fuente o el límite de cuota pueden impedir la descarga."
           ]
         },
         {
-          "heading": "Límites",
+          "heading": "Editar un archivo en tu dispositivo",
           "paragraphs": [
-            "No se ofrece YouTube, eliminación de marcas de agua ni evasión de restricciones del creador. Que una publicación sea pública no concede permiso para descargarla o redistribuirla.",
-            "No hay recorte del encuadre, normalización de audio, resincronización ni eliminación de metadatos. La compatibilidad depende del navegador. Las páginas de contacto, privacidad, condiciones, derechos y política editorial aparecen abajo cuando están publicadas."
+            "Puedes comprimir un vídeo, recortarlo, convertirlo en GIF o extraer su audio. El navegador carga el código de VidFetch y lee y convierte el archivo en tu dispositivo. El vídeo seleccionado no se envía al servidor.",
+            "Durante el proceso, el navegador puede trabajar en memoria o guardar una copia intermedia en su almacenamiento privado en tu dispositivo. Ese archivo temporal es independiente de la copia que decidas guardar. Cada herramienta indica sus límites. Los formatos y la capacidad dependen del navegador, la memoria y el espacio disponible. Conserva el original hasta que compruebes la imagen y el sonido de la copia."
+          ]
+        },
+        {
+          "heading": "Derechos de autor y avisos",
+          "paragraphs": [
+            "Utiliza contenidos propios, obras con una licencia que permita el uso previsto o archivos para los que tengas autorización. Que una publicación sea pública no concede permiso para copiarla o redistribuirla. Respeta las restricciones del creador y de la plataforma.",
+            "Si un uso de VidFetch afecta a tus derechos, escribe a {abuse}. Incluye la URL original, la página de VidFetch o el contexto, el motivo y la documentación que acredite tus derechos o tu representación. Para retirar la publicación original, dirígete a TikTok. Si necesitas ayuda o quieres proponer una corrección, escribe a {contact}."
           ]
         },
         {
           "heading": "Política editorial de VidFetch",
           "paragraphs": [
-            "Desde el 14 de noviembre de 2026, cada nueva guía se redacta con ayuda de herramientas de IA, se verifica con fuentes oficiales y pruebas reales y la revisa {name} antes de publicarla; se muestra la fecha de revisión. Las guías publicadas anteriormente se revisan de forma progresiva y cada página indica su estado de revisión."
+            "Desde el 14 de noviembre de 2026, cada nueva guía se redacta con ayuda de herramientas de IA, se verifica con fuentes oficiales y pruebas reales y la revisa {name} antes de publicarla; se muestra la fecha de revisión. Las guías publicadas anteriormente se revisan de forma progresiva y cada página indica su estado de revisión.",
+            "Las guías explican cuestiones de formato, tamaño y compatibilidad. Cuando incluyen una prueba, indicamos el archivo utilizado, los ajustes y qué se midió."
           ]
         }
       ]
@@ -487,7 +515,9 @@
         {
           "heading": "Infraestructura",
           "paragraphs": [
-            "Cloudflare distribuye el sitio y procesa solicitudes de red. Turnstile verifica el acceso de descarga: el widget contacta con Cloudflare y el servidor valida el token."
+            "El servidor del editor, situado en Francia, procesa las solicitudes de descarga.",
+            "Cloudflare distribuye y protege el sitio. Procesa las solicitudes de red y ofrece Turnstile para verificar las solicitudes de descarga. El widget se comunica con Cloudflare y el servidor de VidFetch valida el token.",
+            "OVH SAS aloja el VPS de respaldo. Cloudflare y OVH SAS son los encargados del tratamiento para la infraestructura de VidFetch hasta que se dé de baja ese VPS."
           ]
         },
         {
@@ -591,30 +621,38 @@
       "description": "Quem publica o VidFetch e a diferença entre baixar TikTok pelo servidor e trabalhar com vídeos no navegador.",
       "sections": [
         {
-          "heading": "Editor e objetivo",
+          "heading": "Edição e finalidade",
           "paragraphs": [
-            "Editor: {name}. País: {country}. Data de lançamento: {launched}.",
-            "O VidFetch ajuda a salvar vídeos autorizados do TikTok e trabalhar com arquivos próprios. Guarde o original e confira a nova cópia antes de compartilhar."
+            "O VidFetch é editado por {name}, na França. O site foi lançado em {launched} para ajudar você a salvar vídeos do TikTok quando tiver autorização e a editar arquivos que já tem. Nos dois casos, você pode escolher o formato adequado e conferir a cópia antes de compartilhá-la."
           ]
         },
         {
-          "heading": "Dois fluxos",
+          "heading": "Baixar a partir de um link do TikTok",
           "paragraphs": [
-            "O baixador envia um link público do TikTok ao servidor para análise e preparação. TikTok é a única plataforma verificada; permissões, fonte e limites determinam a disponibilidade.",
-            "MP3/M4A, compressão, corte e GIF processam o arquivo escolhido no navegador, sem enviá-lo. O navegador baixa o motor do próprio VidFetch."
+            "A ferramenta recebe o link público que você informa. Depois de verificar o acesso, o servidor consulta os formatos disponíveis no TikTok, prepara o MP4 ou MP3 escolhido e transmite o arquivo ao seu dispositivo, onde a cópia final é salva.",
+            "O VidFetch não guarda cópias permanentes dos vídeos e MP3s processados no servidor. Os recursos temporários são liberados quando a transferência termina, falha ou expira. O serviço também usa dados técnicos, como contadores de cota, comprovantes de segurança de curta duração e o estado temporário da transferência. A política de privacidade explica a finalidade e o prazo de conservação desses dados.",
+            "A ferramenta funciona com publicações públicas do TikTok que o serviço consegue acessar. Os formatos dependem da fonte. Cada transferência é limitada a 256 MiB e o vídeo pode ter até 30 minutos. Uma restrição na publicação, uma indisponibilidade da fonte ou o limite de cota podem interromper a solicitação."
           ]
         },
         {
-          "heading": "Limites",
+          "heading": "Editar um arquivo no seu dispositivo",
           "paragraphs": [
-            "Não há serviço YouTube, remoção de marca-d’água nem desvio das restrições de download do criador. Uma publicação pública não concede automaticamente autorização para baixar ou redistribuir.",
-            "Não há recorte do enquadramento, normalização de áudio, ressincronização ou remoção de metadados. O navegador determina a compatibilidade. Contato, privacidade, termos, direitos autorais e política editorial aparecem abaixo quando publicados."
+            "Você pode compactar um vídeo, apará-lo, transformá-lo em GIF ou extrair seu áudio. O navegador baixa o código do VidFetch e lê e converte o arquivo no seu dispositivo. O vídeo selecionado não é enviado ao servidor.",
+            "Durante o processamento, o navegador pode trabalhar na memória ou gravar uma cópia intermediária no armazenamento privado dele no seu dispositivo. Esse arquivo temporário é separado da cópia que você decide salvar. Cada ferramenta informa seus limites. Os formatos e a capacidade dependem do navegador, da memória e do espaço livre. Guarde o original até conferir a imagem e o som da cópia."
+          ]
+        },
+        {
+          "heading": "Direitos autorais e denúncias",
+          "paragraphs": [
+            "Use conteúdo próprio, obras com licença para o uso pretendido ou arquivos para os quais você tem autorização. O acesso público a uma publicação não dá permissão para copiá-la ou redistribuí-la. Respeite as restrições de quem publicou o conteúdo e da plataforma.",
+            "Se um uso do VidFetch afetar seus direitos, escreva para {abuse}. Envie a URL original, a página do VidFetch ou o contexto, o motivo e documentos que comprovem seus direitos ou sua autorização para representá-los. Para pedir a remoção da publicação original, fale com o TikTok. Para tirar dúvidas ou sugerir uma correção, escreva para {contact}."
           ]
         },
         {
           "heading": "Política editorial do VidFetch",
           "paragraphs": [
-            "Desde 14 de novembro de 2026, cada novo guia é redigido com a ajuda de ferramentas de IA, verificado com fontes oficiais e testes reais e revisado por {name} antes da publicação; a data da revisão é exibida. Os guias publicados anteriormente são revisados aos poucos, e cada página informa o estado da revisão."
+            "Desde 14 de novembro de 2026, cada novo guia é redigido com a ajuda de ferramentas de IA, verificado com fontes oficiais e testes reais e revisado por {name} antes da publicação; a data da revisão é exibida. Os guias publicados anteriormente são revisados aos poucos, e cada página informa o estado da revisão.",
+            "Os guias tratam de formatos, tamanho de arquivos e compatibilidade. Quando um guia inclui um teste, indicamos o arquivo utilizado, as configurações e o que foi medido."
           ]
         }
       ]
@@ -682,7 +720,9 @@
         {
           "heading": "Infraestrutura",
           "paragraphs": [
-            "Cloudflare distribui o site e processa requisições de rede. O widget Turnstile contata Cloudflare para verificação; o servidor valida o token."
+            "As solicitações de download são processadas no servidor do editor, localizado na França.",
+            "A Cloudflare distribui e protege o site. Ela processa requisições de rede e fornece o Turnstile para verificar as solicitações de download. O widget se comunica com a Cloudflare e o servidor do VidFetch valida o token.",
+            "A OVH SAS hospeda o VPS de contingência. A Cloudflare e a OVH SAS atuam como operadoras de dados para a infraestrutura do VidFetch até o encerramento desse serviço de VPS."
           ]
         },
         {
@@ -788,28 +828,36 @@
         {
           "heading": "Penerbit dan tujuan",
           "paragraphs": [
-            "Penerbit: {name}. Negara: {country}. Tanggal peluncuran: {launched}.",
-            "VidFetch membantu menyimpan video TikTok yang diizinkan dan mengolah file video milik Anda. Simpan sumber asli dan periksa salinan sebelum membagikannya."
+            "VidFetch diterbitkan oleh {name} di Prancis. Situs ini diluncurkan pada {launched} untuk membantu Anda menyimpan video TikTok yang boleh Anda unduh dan mengolah berkas yang sudah Anda miliki. Dalam kedua kasus, Anda dapat memilih format yang sesuai dan memeriksa salinannya sebelum membagikannya."
           ]
         },
         {
-          "heading": "Dua alur",
+          "heading": "Mengunduh dari tautan TikTok",
           "paragraphs": [
-            "Pengunduh mengirim tautan publik TikTok ke server untuk dianalisis dan disiapkan. TikTok adalah satu-satunya platform terverifikasi. Izin, sumber, dan batas layanan menentukan hasil.",
-            "Alat MP3/M4A, kompresi, pemotongan durasi, dan GIF mengolah file pilihan di browser tanpa mengunggahnya. Mesin pengolah diunduh dari VidFetch."
+            "Alat unduh menerima tautan publik yang Anda masukkan. Setelah akses diverifikasi, server meminta daftar format yang tersedia dari TikTok, menyiapkan MP4 atau MP3 pilihan Anda, lalu mengirimkannya secara langsung ke perangkat Anda. Salinan akhir disimpan di perangkat tersebut.",
+            "VidFetch tidak menyimpan salinan permanen video atau MP3 yang diproses di server. Sumber daya sementara dilepas ketika transfer selesai, gagal, atau kedaluwarsa. Layanan ini juga menggunakan data teknis seperti penghitung kuota, bukti keamanan berumur pendek, dan status transfer sementara. Kebijakan privasi menjelaskan tujuan dan lama penyimpanannya.",
+            "Alat ini berfungsi untuk unggahan publik TikTok yang dapat diakses oleh layanan. Format bergantung pada sumbernya. Setiap transfer dibatasi 256 MiB, dengan durasi video maksimal 30 menit. Pembatasan pada unggahan, sumber yang tidak tersedia, atau kuota yang habis dapat menghentikan permintaan."
           ]
         },
         {
-          "heading": "Batas",
+          "heading": "Mengedit berkas di perangkat Anda",
           "paragraphs": [
-            "Tidak ada layanan YouTube, penghapus watermark, atau cara melewati pembatasan unduhan kreator. Postingan publik tidak otomatis memberi izin menyimpan atau menyebarkan ulang.",
-            "Alat lokal tidak menyediakan pemotongan bingkai, normalisasi audio, perbaikan sinkronisasi, atau penghapusan metadata. Dukungan bergantung pada browser. Halaman kontak, privasi, ketentuan, hak cipta, dan editorial ditautkan di bawah jika sudah terbit."
+            "Anda dapat mengompres video, memotongnya, mengubahnya menjadi GIF, atau mengambil audionya. Peramban memuat kode pengolah dari VidFetch, lalu membaca dan mengonversi berkas di perangkat Anda. Video yang dipilih tidak diunggah ke server.",
+            "Selama proses berlangsung, peramban bisa menggunakan memori atau menulis salinan perantara ke penyimpanan privatnya di perangkat Anda. Berkas sementara itu terpisah dari salinan yang Anda pilih untuk disimpan. Setiap alat mencantumkan batasnya. Format dan kapasitas bergantung pada peramban, memori, dan ruang kosong. Simpan berkas asli sampai Anda memeriksa gambar dan suara salinannya."
+          ]
+        },
+        {
+          "heading": "Hak cipta dan pelaporan",
+          "paragraphs": [
+            "Gunakan konten Anda sendiri, karya dengan lisensi yang mengizinkan penggunaan tersebut, atau berkas yang boleh Anda gunakan. Unggahan yang dapat dilihat publik belum tentu boleh disalin atau disebarluaskan. Patuhi pembatasan kreator dan platform.",
+            "Jika penggunaan VidFetch berkaitan dengan pelanggaran hak Anda, kirim email ke {abuse}. Sertakan URL asli, halaman VidFetch atau konteksnya, alasan laporan, serta bukti hak atau wewenang Anda. Untuk meminta penghapusan unggahan asli, hubungi TikTok. Untuk bantuan atau saran perbaikan, hubungi {contact}."
           ]
         },
         {
           "heading": "Kebijakan editorial VidFetch",
           "paragraphs": [
-            "Sejak 14 November 2026, setiap panduan baru ditulis dengan bantuan alat AI, diperiksa berdasarkan sumber resmi dan pengujian nyata, lalu ditinjau oleh {name} sebelum diterbitkan; tanggal peninjauannya ditampilkan. Panduan yang diterbitkan sebelumnya ditinjau secara bertahap, dan setiap halaman menunjukkan status peninjauannya."
+            "Sejak 14 November 2026, setiap panduan baru ditulis dengan bantuan alat AI, diperiksa berdasarkan sumber resmi dan pengujian nyata, lalu ditinjau oleh {name} sebelum diterbitkan; tanggal peninjauannya ditampilkan. Panduan yang diterbitkan sebelumnya ditinjau secara bertahap, dan setiap halaman menunjukkan status peninjauannya.",
+            "Panduan membahas format, ukuran berkas, dan kompatibilitas. Jika panduan menyertakan pengujian, kami mencantumkan berkas uji, pengaturan, dan hal yang diukur."
           ]
         }
       ]
@@ -877,7 +925,9 @@
         {
           "heading": "Infrastruktur",
           "paragraphs": [
-            "Cloudflare menyajikan situs dan memproses permintaan jaringan. Widget Turnstile menghubungi Cloudflare dan server memverifikasi tokennya untuk akses unduhan."
+            "Permintaan unduhan diproses di server milik penerbit yang berada di Prancis.",
+            "Cloudflare mendistribusikan dan melindungi situs ini. Cloudflare menangani permintaan jaringan dan menyediakan Turnstile untuk memverifikasi permintaan unduhan. Widget menghubungi Cloudflare dan server VidFetch memvalidasi tokennya.",
+            "OVH SAS menyediakan layanan hosting untuk VPS cadangan. Cloudflare dan OVH SAS bertindak sebagai prosesor data untuk infrastruktur VidFetch hingga layanan VPS itu dihentikan."
           ]
         },
         {
@@ -983,28 +1033,36 @@
         {
           "heading": "Herausgeber und Zweck",
           "paragraphs": [
-            "Herausgeber: {name}. Land: {country}. Startdatum: {launched}.",
-            "VidFetch hilft, erlaubte TikTok-Videos zu speichern und eigene Videodateien zu bearbeiten. Originale aufbewahren und jede neue Kopie vor dem Teilen prüfen."
+            "VidFetch wird von {name} in Frankreich herausgegeben. Die Website ist seit {launched} online. Sie hilft Ihnen, TikTok-Videos zu speichern, wenn Sie dazu berechtigt sind, und vorhandene Dateien zu bearbeiten. Wählen Sie ein passendes Format und prüfen Sie die gespeicherte Kopie, bevor Sie sie weitergeben."
           ]
         },
         {
-          "heading": "Zwei Abläufe",
+          "heading": "Über einen TikTok-Link herunterladen",
           "paragraphs": [
-            "Der TikTok-Downloader sendet einen öffentlichen Videolink zur Analyse und Vorbereitung an den Server. Nur TikTok ist als Plattform überprüft. Berechtigungen, Quelle und Grenzen bestimmen die Verfügbarkeit.",
-            "MP3/M4A, Komprimierung, zeitlicher Zuschnitt und GIF-Erstellung verarbeiten ausgewählte Dateien im Browser ohne Upload. Der Browser lädt den Verarbeitungscode von VidFetch."
+            "Der Downloader erhält den öffentlichen Link, den Sie eingeben. Nach der Zugriffsprüfung fragt der Server bei TikTok die verfügbaren Formate ab, bereitet die gewählte MP4- oder MP3-Datei vor und streamt sie auf Ihr Gerät. Dort wird die fertige Datei gespeichert.",
+            "VidFetch speichert keine dauerhaften Kopien der auf dem Server verarbeiteten Videos oder MP3-Dateien. Die für die Übertragung reservierten Ressourcen werden bei Abschluss, Fehler oder Ablauf freigegeben. Der Dienst verwendet auch technische Daten wie Kontingentzähler, kurzlebige Sicherheitsnachweise und den vorübergehenden Übertragungsstatus. Zweck und Aufbewahrungsdauer stehen in der Datenschutzerklärung.",
+            "Die Funktion unterstützt öffentliche TikTok-Beiträge, auf die der Dienst zugreifen kann. Welche Formate verfügbar sind, hängt von der Quelle ab. Die Übertragung ist auf 256 MiB und das Video auf 30 Minuten begrenzt. Zugriffsbeschränkungen, ein Ausfall der Quelle oder ein ausgeschöpftes Kontingent können den Download unterbrechen."
           ]
         },
         {
-          "heading": "Grenzen",
+          "heading": "Dateien auf Ihrem Gerät bearbeiten",
           "paragraphs": [
-            "Kein YouTube-Dienst, keine Wasserzeichenentfernung und keine Umgehung von Downloadbeschränkungen des Urhebers. Öffentlich sichtbar bedeutet nicht automatisch zum Speichern oder Weiterverbreiten freigegeben.",
-            "Kein Bildbeschnitt, keine Audionormalisierung, Synchronisationsreparatur oder Metadatenentfernung. Formate hängen vom Browser ab. Kontakt, Datenschutz, Bedingungen, Urheberrecht und Redaktion sind unten verlinkt, sobald veröffentlicht."
+            "Sie können Videos komprimieren, kürzen, als GIF speichern oder die Tonspur extrahieren. Der Browser lädt den Verarbeitungscode von VidFetch, liest und konvertiert die ausgewählte Datei aber auf Ihrem Gerät. Das Video wird nicht auf einen Server hochgeladen.",
+            "Bei der Verarbeitung kann der Browser den Arbeitsspeicher nutzen oder eine Zwischendatei in seinem privaten Speicher auf Ihrem Gerät ablegen. Diese Datei ist von der Kopie getrennt, die Sie speichern. Die Werkzeuge zeigen ihre jeweiligen Grenzen an. Formate und Kapazität hängen vom Browser, dem Arbeitsspeicher und dem freien Speicherplatz ab. Behalten Sie das Original, bis Sie Bild und Ton der Kopie geprüft haben."
+          ]
+        },
+        {
+          "heading": "Urheberrecht und Meldungen",
+          "paragraphs": [
+            "Verwenden Sie eigene Inhalte, Werke mit einer für Ihren Zweck geeigneten Lizenz oder Dateien, für die Ihnen die nötige Erlaubnis vorliegt. Ein öffentlicher Beitrag darf nicht allein deshalb kopiert oder weiterverbreitet werden. Beachten Sie die Vorgaben der Urheber und der Plattform.",
+            "Wenn die Nutzung von VidFetch Ihre Rechte berührt, schreiben Sie an {abuse}. Nennen Sie den ursprünglichen Link, die betroffene VidFetch-Seite oder den Kontext, den Grund Ihrer Meldung und einen Nachweis Ihrer Rechte oder Vollmacht. Wenden Sie sich für die Entfernung des ursprünglichen Beitrags an TikTok. Bei Fragen oder Korrekturvorschlägen erreichen Sie uns unter {contact}."
           ]
         },
         {
           "heading": "Redaktionsrichtlinie von VidFetch",
           "paragraphs": [
-            "Seit dem 14. November 2026 wird jeder neue Ratgeber mit Hilfe von KI-Werkzeugen verfasst, anhand offizieller Quellen und praktischer Tests überprüft und vor der Veröffentlichung von {name} gegengelesen; das Prüfdatum wird angezeigt. Früher veröffentlichte Ratgeber werden schrittweise überprüft, und die jeweilige Seite gibt den Prüfstatus an."
+            "Seit dem 14. November 2026 wird jeder neue Ratgeber mit Hilfe von KI-Werkzeugen verfasst, anhand offizieller Quellen und praktischer Tests überprüft und vor der Veröffentlichung von {name} gegengelesen; das Prüfdatum wird angezeigt. Früher veröffentlichte Ratgeber werden schrittweise überprüft, und die jeweilige Seite gibt den Prüfstatus an.",
+            "Die Ratgeber behandeln Formate, Dateigrößen und Kompatibilität. Wenn ein Ratgeber auf einem Test beruht, nennt er die Testdatei, die Einstellungen und die Messgrößen."
           ]
         }
       ]
@@ -1072,7 +1130,9 @@
         {
           "heading": "Infrastruktur",
           "paragraphs": [
-            "Cloudflare liefert die Website aus und verarbeitet Netzwerkanfragen. Das Turnstile-Widget kontaktiert Cloudflare; der Server prüft sein Token für den Downloadzugriff."
+            "Downloadanfragen werden auf dem Server des Herausgebers in Frankreich verarbeitet.",
+            "Cloudflare liefert die Website aus und schützt sie. Cloudflare verarbeitet Netzwerkanfragen und stellt Turnstile zur Überprüfung von Downloadanfragen bereit. Das Widget kontaktiert Cloudflare, und der VidFetch-Server prüft das Token.",
+            "OVH SAS hostet den Ausweich-VPS. Cloudflare und OVH SAS sind bis zur Kündigung dieses VPS die Auftragsverarbeiter für die Infrastruktur von VidFetch."
           ]
         },
         {
@@ -1178,28 +1238,36 @@
         {
           "heading": "Editore e finalità",
           "paragraphs": [
-            "Editore: {name}. Paese: {country}. Data di lancio: {launched}.",
-            "VidFetch aiuta a salvare video TikTok autorizzati e a lavorare sui propri file. Conserva l’originale e controlla ogni nuova copia prima di condividerla."
+            "VidFetch è pubblicato da {name} in Francia. Il sito è stato lanciato a {launched} per aiutarti a salvare i video TikTok che sei autorizzato a scaricare e a lavorare sui file che hai già. In entrambi i casi puoi scegliere il formato che ti serve e controllare la copia prima di condividerla."
           ]
         },
         {
-          "heading": "Due percorsi",
+          "heading": "Scaricare da un link TikTok",
           "paragraphs": [
-            "Il downloader invia un link pubblico TikTok al server per analisi e preparazione. TikTok è l’unica piattaforma verificata. Permessi, fonte e limiti determinano la disponibilità.",
-            "MP3/M4A, compressione, taglio temporale e GIF elaborano nel browser il file selezionato, senza inviarlo. Il browser scarica il motore da VidFetch."
+            "Lo strumento riceve il link pubblico che inserisci. Dopo il controllo di accesso, il server chiede a TikTok quali formati sono disponibili, prepara il file MP4 o MP3 scelto e lo trasmette al tuo dispositivo. La copia finale viene salvata sul dispositivo.",
+            "VidFetch non conserva copie permanenti dei video o degli MP3 elaborati sul server. Le risorse temporanee vengono rilasciate al termine del trasferimento, in caso di errore o alla scadenza. Il servizio usa anche dati tecnici come contatori delle quote, verifiche di sicurezza di breve durata e lo stato temporaneo del trasferimento. L’informativa sulla privacy ne spiega finalità e tempi di conservazione.",
+            "La funzione riguarda i contenuti pubblici di TikTok accessibili al servizio. I formati dipendono dalla fonte. Il trasferimento è limitato a 256 MiB e il video a 30 minuti. Una restrizione sul contenuto, l’indisponibilità della fonte o il raggiungimento della quota possono interrompere la richiesta."
           ]
         },
         {
-          "heading": "Limiti",
+          "heading": "Modificare un file sul tuo dispositivo",
           "paragraphs": [
-            "Non sono offerti YouTube, rimozione di filigrane o aggiramento delle restrizioni di download del creatore. La visibilità pubblica non autorizza automaticamente salvataggio e redistribuzione.",
-            "Nessun ritaglio dell’inquadratura, normalizzazione audio, risincronizzazione o rimozione dei metadati. La compatibilità dipende dal browser. Contatti, privacy, condizioni, diritto d’autore e politica editoriale sono collegati sotto quando pubblicati."
+            "Puoi comprimere un video, tagliarlo, trasformarlo in GIF o estrarne l’audio. Il browser carica il codice di VidFetch, poi legge e converte il file sul tuo dispositivo. Il video selezionato non viene caricato sul server.",
+            "Durante l’elaborazione, il browser può lavorare in memoria o scrivere una copia intermedia nella sua area di archiviazione privata sul dispositivo. Il file temporaneo è distinto dalla copia che decidi di salvare. Ogni strumento indica i propri limiti. I formati e la capacità dipendono dal browser, dalla memoria e dallo spazio libero. Conserva l’originale finché non hai verificato immagini e audio della copia."
+          ]
+        },
+        {
+          "heading": "Diritto d’autore e segnalazioni",
+          "paragraphs": [
+            "Usa contenuti tuoi, opere con una licenza che consente l’uso previsto o file per i quali hai l’autorizzazione. L’accessibilità pubblica di un contenuto non autorizza a copiarlo o ridistribuirlo. Rispetta le restrizioni del creatore e della piattaforma.",
+            "Se un utilizzo di VidFetch riguarda i tuoi diritti, scrivi a {abuse}. Indica l’URL originale, la pagina VidFetch o il contesto, il motivo della segnalazione e gli elementi che attestano i tuoi diritti o il mandato. Per chiedere la rimozione del contenuto originale, contatta TikTok. Per assistenza o proposte di correzione, scrivi a {contact}."
           ]
         },
         {
           "heading": "Politica editoriale di VidFetch",
           "paragraphs": [
-            "Dal 14 novembre 2026, ogni nuova guida viene redatta con l’aiuto di strumenti di IA, verificata con fonti ufficiali e prove reali, poi riletta da {name} prima della pubblicazione; viene mostrata la data della revisione. Le guide pubblicate in precedenza vengono rilette progressivamente e ogni pagina ne indica lo stato di revisione."
+            "Dal 14 novembre 2026, ogni nuova guida viene redatta con l’aiuto di strumenti di IA, verificata con fonti ufficiali e prove reali, poi riletta da {name} prima della pubblicazione; viene mostrata la data della revisione. Le guide pubblicate in precedenza vengono rilette progressivamente e ogni pagina ne indica lo stato di revisione.",
+            "Le guide trattano formati, dimensioni dei file e compatibilità. Quando includono una prova, indicano il file di riferimento, le impostazioni e che cosa è stato misurato."
           ]
         }
       ]
@@ -1267,7 +1335,9 @@
         {
           "heading": "Infrastruttura",
           "paragraphs": [
-            "Cloudflare distribuisce il sito e tratta richieste di rete. Il widget Turnstile contatta Cloudflare; il server convalida il token per autorizzare i download."
+            "Le richieste di download sono elaborate sul server dell’editore, situato in Francia.",
+            "Cloudflare distribuisce e protegge il sito. Gestisce le richieste di rete e fornisce Turnstile per verificare le richieste di download. Il widget contatta Cloudflare e il server di VidFetch convalida il token.",
+            "OVH SAS ospita il VPS di riserva. Cloudflare e OVH SAS sono i responsabili del trattamento per l’infrastruttura di VidFetch fino alla cessazione del servizio VPS."
           ]
         },
         {
@@ -1371,30 +1441,38 @@
       "description": "الناشر وهدف الخدمة والفرق بين تنزيل تيك توك عبر الخادم ومعالجة ملفات الفيديو داخل المتصفح.",
       "sections": [
         {
-          "heading": "الناشر والهدف",
+          "heading": "الناشر وهدف الموقع",
           "paragraphs": [
-            "الناشر: {name}. البلد: {country}. تاريخ الإطلاق: {launched}.",
-            "يساعد VidFetch على حفظ فيديوهات تيك توك المصرح بها والعمل على ملفاتك الخاصة. احتفظ بالأصل وافحص النسخة الجديدة قبل استخدامها أو مشاركتها."
+            "يتولى {name} نشر موقع VidFetch من فرنسا. أُطلق الموقع في {launched} لمساعدتك على حفظ مقاطع TikTok التي يحق لك تنزيلها والعمل على ملفات موجودة لديك. في الحالتين يمكنك اختيار الصيغة المناسبة وفحص النسخة المحفوظة قبل مشاركتها."
           ]
         },
         {
-          "heading": "مساران مختلفان",
+          "heading": "التنزيل من رابط TikTok",
           "paragraphs": [
-            "يرسل تنزيل تيك توك رابط فيديو عامًا إلى الخادم لتحليله وتجهيزه. تيك توك هو المنصة الوحيدة التي تم التحقق منها. يتوقف التوفر على الأذونات والمصدر وحدود الخدمة.",
-            "تعمل أدوات MP3/M4A والضغط والقص الزمني وGIF على الملف الذي تختاره داخل المتصفح دون رفعه. ينزل المتصفح ملفات المحرك من VidFetch."
+            "تستقبل أداة التنزيل الرابط العام الذي تدخله. بعد التحقق من إمكانية الوصول، يستعلم الخادم من TikTok عن الصيغ المتاحة، ويجهز ملف MP4 أو MP3 الذي اخترته ويرسله مباشرةً إلى جهازك، حيث تُحفظ النسخة النهائية.",
+            "لا يحتفظ VidFetch بنسخ دائمة من مقاطع الفيديو أو ملفات MP3 التي يعالجها الخادم. تُحرر الموارد المؤقتة عند اكتمال النقل أو فشله أو انتهاء صلاحيته. تستخدم الخدمة أيضًا بيانات تقنية، منها عدادات الحصص وإثباتات أمان قصيرة الأجل وحالة النقل المؤقتة. توضّح سياسة الخصوصية الغرض من هذه البيانات ومدة الاحتفاظ بها.",
+            "تعمل الأداة مع منشورات TikTok العامة التي تستطيع الخدمة الوصول إليها. تتوقف الصيغ المتاحة على المصدر. الحد الأقصى لكل عملية نقل هو 256 ميبيبايت، والحد الأقصى لمدة الفيديو هو 30 دقيقة. قد يتوقف الطلب بسبب تقييد المنشور أو تعذّر الوصول إلى المصدر أو بلوغ حد الحصة."
           ]
         },
         {
-          "heading": "حدود الخدمة",
+          "heading": "تعديل ملف على جهازك",
           "paragraphs": [
-            "لا توجد خدمة يوتيوب أو إزالة علامة مائية أو تجاوز لقيود التنزيل التي يضعها المنشئ. ظهور المنشور للعامة لا يمنح تلقائيًا إذن حفظه أو إعادة نشره.",
-            "لا توفر الأدوات اقتصاص إطار الصورة أو تسوية الصوت أو إصلاح المزامنة أو حذف البيانات الوصفية. يعتمد دعم الصيغ على المتصفح. تظهر روابط الاتصال والخصوصية والشروط وحقوق النشر والسياسة التحريرية أدناه عند نشرها."
+            "يمكنك ضغط فيديو أو قصّه أو تحويله إلى GIF أو استخراج صوته. يحمّل المتصفح برنامج المعالجة من VidFetch ثم يقرأ الملف ويحوّله على جهازك. لا يُرفع الفيديو الذي اخترته إلى الخادم.",
+            "أثناء المعالجة قد يستخدم المتصفح الذاكرة أو يكتب نسخة وسيطة في مساحة التخزين الخاصة به على جهازك. يظل الملف المؤقت منفصلًا عن النسخة التي تختار حفظها. تعرض كل أداة حدودها. تتوقف الصيغ المتاحة وقدرة المعالجة على المتصفح والذاكرة والمساحة الخالية. احتفظ بالملف الأصلي إلى أن تفحص الصورة والصوت في النسخة."
+          ]
+        },
+        {
+          "heading": "حقوق النشر والإبلاغ",
+          "paragraphs": [
+            "استخدم محتواك الخاص أو أعمالًا يسمح ترخيصها بالاستخدام المقصود أو ملفات حصلت على إذن لاستخدامها. إتاحة منشور للعامة لا تمنح إذنًا بنسخه أو إعادة توزيعه. احترم القيود التي يضعها صاحب المحتوى والمنصة.",
+            "إذا كان استخدام VidFetch يمسّ حقوقك، راسلنا على {abuse}. أرسل الرابط الأصلي وصفحة VidFetch المعنية أو سياق الاستخدام وسبب البلاغ وما يثبت حقوقك أو تفويضك. لطلب إزالة المنشور الأصلي، تواصل مع TikTok. للاستفسار عن الاستخدام أو اقتراح تصحيح، راسل {contact}."
           ]
         },
         {
           "heading": "السياسة التحريرية لـ VidFetch",
           "paragraphs": [
-            "اعتبارًا من 14 نوفمبر 2026، يُكتب كل دليل جديد بمساعدة أدوات الذكاء الاصطناعي، ويُتحقق منه بالرجوع إلى مصادر رسمية واختبارات فعلية، ثم يراجعه {name} قبل النشر؛ ويُعرض تاريخ المراجعة. أما الأدلة المنشورة سابقًا فتُراجع تدريجيًا، وتوضح صفحة كل دليل حالة مراجعته."
+            "اعتبارًا من 14 نوفمبر 2026، يُكتب كل دليل جديد بمساعدة أدوات الذكاء الاصطناعي، ويُتحقق منه بالرجوع إلى مصادر رسمية واختبارات فعلية، ثم يراجعه {name} قبل النشر؛ ويُعرض تاريخ المراجعة. أما الأدلة المنشورة سابقًا فتُراجع تدريجيًا، وتوضح صفحة كل دليل حالة مراجعته.",
+            "تتناول الأدلة الصيغ وأحجام الملفات والتوافق. وعندما يستند دليل إلى تجربة، نذكر ملف الاختبار والإعدادات وما تم قياسه."
           ]
         }
       ]
@@ -1462,7 +1540,9 @@
         {
           "heading": "البنية التحتية",
           "paragraphs": [
-            "تقدم Cloudflare الموقع وتعالج طلبات الشبكة. تتصل أداة Turnstile بها للتحقق، ويفحص الخادم الرمز للسماح بالتنزيل."
+            "تُعالَج طلبات التنزيل على خادم الناشر الموجود في فرنسا.",
+            "تُقدّم Cloudflare الموقع وتحميه، وتعالج طلبات الشبكة وتوفّر Turnstile للتحقق من طلبات التنزيل. تتصل أداة التحقق بـ Cloudflare، ويتحقق خادم VidFetch من الرمز.",
+            "تستضيف OVH SAS الخادم الافتراضي الاحتياطي. تتولى Cloudflare وOVH SAS معالجة البيانات للبنية التحتية لـ VidFetch حتى إنهاء خدمة الخادم الافتراضي."
           ]
         },
         {

@@ -12,9 +12,9 @@ export function PublisherNotice({ locale }: { locale: Locale }) {
       <p className="mt-3 text-slate-300"><ContactText text={`${labels.email} : ${PUBLISHER.contacts.legal}`} /></p>
       {PUBLISHER.postalAddress && <p className="mt-3 text-slate-300">{labels.address} : {PUBLISHER.postalAddress}</p>}
     </section>
-    <section><h2 className="text-xl font-semibold">{labels.host}</h2>
-      <p className="mt-4 text-slate-300">{PUBLISHER.host.name}</p>
-      <p className="mt-3 text-slate-300">{PUBLISHER.host.address}</p>
+    <section><h2 className="text-xl font-semibold">{labels.host} : {labels.selfHosted}</h2>
+      <p className="mt-4 text-slate-300">{PUBLISHER.name}</p>
+      <p className="mt-3 text-slate-300">{labels.address} : <bdi>{PUBLISHER.host.address}</bdi></p>
       <p className="mt-3 text-slate-300">{labels.phone} : <bdi>{PUBLISHER.host.phone}</bdi></p>
       <p className="mt-3 text-slate-300">{labels.distribution} : {PUBLISHER.distribution}</p>
     </section>
