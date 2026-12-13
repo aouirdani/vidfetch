@@ -28,19 +28,36 @@ We used [Compress Video](/compress-video) with a 720p height cap. For comparison
 | Clip | 720p cap preset or input | Actual frame | MB | Total kb/s |
 | --- | --- | ---: | ---: | ---: |
 | Big Buck Bunny | Input excerpt | 3840 × 2160 | 22.855 | 22855 |
-| Big Buck Bunny | Light | 1280 × 720 | 2.419 | 2413 |
-| Big Buck Bunny | Balanced | 1280 × 720 | 1.323 | 1320 |
-| Big Buck Bunny | Strong | 1280 × 720 | 0.796 | 794 |
+| Big Buck Bunny | Light | 1280 × 720 | 2.198 | 2192 |
+| Big Buck Bunny | Balanced | 1280 × 720 | 1.178 | 1175 |
+| Big Buck Bunny | Strong | 1280 × 720 | 0.667 | 665 |
 | Tears of Steel | Input excerpt | 1920 × 800 | 7.621 | 7621 |
-| Tears of Steel | Light | 1728 × 720 | 1.788 | 1783 |
-| Tears of Steel | Balanced | 1728 × 720 | 0.956 | 954 |
-| Tears of Steel | Strong | 1728 × 720 | 0.726 | 724 |
+| Tears of Steel | Light | 1728 × 720 | 1.714 | 1709 |
+| Tears of Steel | Balanced | 1728 × 720 | 0.922 | 920 |
+| Tears of Steel | Strong | 1728 × 720 | 0.529 | 528 |
 
-In this Chromium 156.0.8078.4 lab run on Linux, all six compression outputs were WebM with VP8 video and Opus audio. The actual encoding path is worth checking before sending an attachment to a player with a fixed set of supported formats.
+All six compression outputs were H.264/AAC MP4s in Google Chrome 158.0.8127.108 on macOS.
+
+On the Linux test browser without AAC encoding, clips with audio switched to WebM (VP8/Opus), which iPhone Photos does not play.
+
+![Original-pixel crops of the same cables and metal framework using Light and Strong compression](figures/compression-light-strong.png)
+
+*Same frame at 4.00 seconds into the excerpt. The 100% crops use the same coordinates in both 1728 × 720 exports. Look at the thin cables and edges on the framework. Still from [Tears of Steel](https://mango.blender.org/about/), © 2012 Blender Foundation. Crops taken from re-encoded copies. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).*
 
 **What we did.** We cut the time ranges 01:56–02:04 of *Big Buck Bunny* and 01:24–01:32 of *Tears of Steel*, using the Blender Foundation films under CC BY 3.0. We normalized the excerpts to H.264/AAC MP4 with FFmpeg so each preset got the same file. The clips show two different kinds of motion and texture. The browser then ran the VidFetch compressor on each one at Light, Balanced and Strong, with video targets of 2,000, 1,000 and 500 kb/s. We saved each output and used ffprobe for the actual duration. The measured bitrate is total bytes × 8 ÷ seconds ÷ 1,000, so it includes audio and the container. [Big Buck Bunny, © 2008 Blender Foundation, 4K Sunflower edition © 2013 Janus B. Kristensen](https://bbb3d.renderfarming.net/download.html) · [Tears of Steel, © Blender Foundation](https://mango.blender.org/about/) · [Xiph source file](https://media.xiph.org/mango/tears_of_steel_1080p.webm) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 
-We also tested the **Precise** mode in [Trim Video](/trim-video), with a 720p cap and the first 3.2 seconds selected. The *Big Buck Bunny* file was 0.940 MB at 2,335 kb/s over 3.22 seconds. The *Tears of Steel* file was 0.711 MB at 1,766 kb/s over 3.22 seconds. The trim tool uses its own bitrate target when re-encoding. Its result illustrates how duration and bitrate work together.
+### Choose a cut mode
+
+In [Trim Video](/trim-video), **Copy near keyframes** keeps the encoded packets and the original frame size when the tracks can be copied to the output container. Check the cut points and resulting duration. The tool can include extra frames around a keyframe boundary. Use **Precise re-encoding** for tighter cut points or when you want to fit within a lower height cap. The size comparison below also reflects different ranges, resolutions and encoding settings.
+
+| Clip | Trim Video mode | Requested seconds | Actual frame | Output seconds | MB | Total kb/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Big Buck Bunny | Precise re-encoding | 0.0–3.2 | 1280 × 720 | 3.22 | 0.896 | 2226 |
+| Big Buck Bunny | Copy near keyframes | 1.1–3.2 | 3840 × 2160 | 2.17 | 5.262 | 19427 |
+| Tears of Steel | Precise re-encoding | 0.0–3.2 | 1728 × 720 | 3.22 | 0.730 | 1814 |
+| Tears of Steel | Copy near keyframes | 1.1–3.2 | 1920 × 800 | 2.11 | 3.166 | 12015 |
+
+In both **Copy near keyframes** tests, the saved video and audio packet payloads matched the source files byte for byte.
 
 The source excerpt is a prepared test file, so a percentage saving against it describes that particular experiment. Compare the output rows at the same cap to decide which preset preserves what you need. Start with a few seconds that contain both motion and important detail before exporting a large original.
 
@@ -83,4 +100,4 @@ Allow more margin than the exact difference. Trim a little more or choose a lowe
 
 ### Can I keep the same picture quality when I make the file smaller?
 
-Trimming without re-encoding can preserve the original packets on supported cuts, and the cut may snap to a keyframe. Compression re-encodes the video and can change the picture. Use a short visual check and keep the original if details matter.
+Use **Copy near keyframes** in Trim Video to shorten a compatible file while keeping the original encoded packets. Check the boundaries after saving. Compression re-encodes the picture, so use a short visual check when detail matters.

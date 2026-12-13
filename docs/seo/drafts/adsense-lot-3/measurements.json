@@ -14,11 +14,19 @@
     "ssim": "FFmpeg All value vs the per-scene FFV1 reference"
   },
   "browserLab": {
-    "image": "mcr.microsoft.com/playwright:v1.64.0-noble",
-    "architecture": "x64",
-    "browser": "156.0.8078.4",
-    "network": "none outside the container",
-    "browserRequests": "only same-origin GETs without a request body"
+    "date": "2026-12-13",
+    "channel": "Google Chrome",
+    "playwright": "1.64.0",
+    "browser": "158.0.8127.108",
+    "os": "macOS 27.2.1",
+    "architecture": "arm64",
+    "webCodecs": {
+      "avc": true,
+      "aac": true,
+      "hevc": true
+    },
+    "browserRequests": "only same-origin GETs without a request body",
+    "fullyDecodedOutputs": 18
   },
   "sources": {
     "bunny": {
@@ -65,17 +73,17 @@
       "inputCodec": "h264",
       "preset": "balanced",
       "requestedCap": "1080",
-      "filename": "bunny-local.webm",
-      "bytes": 1536905,
+      "filename": "bunny-local.mp4",
+      "bytes": 1201413,
       "seconds": 8.02,
-      "kbps": 1533,
+      "kbps": 1198,
       "width": 1920,
       "height": 1080,
       "fps": "30/1",
-      "video": "vp8",
-      "audio": "opus",
-      "sha256": "c468b1881950064920641054e0d63c546b6b5052dd9826142127cf0e1ab58d44",
-      "file": "bunny-1080-balanced.webm"
+      "video": "h264",
+      "audio": "aac",
+      "sha256": "5a7209b96cdb3f630c7c74e66edbb2dea3b9718a6a585428246550937caff94d",
+      "file": "bunny-1080-balanced.mp4"
     },
     {
       "id": "bunny",
@@ -83,17 +91,17 @@
       "inputCodec": "h264",
       "preset": "light",
       "requestedCap": "720",
-      "filename": "bunny-local.webm",
-      "bytes": 2418533,
+      "filename": "bunny-local.mp4",
+      "bytes": 2197666,
       "seconds": 8.02,
-      "kbps": 2413,
+      "kbps": 2192,
       "width": 1280,
       "height": 720,
       "fps": "30/1",
-      "video": "vp8",
-      "audio": "opus",
-      "sha256": "8e864f8655a53682d6bf71f241c19830207287dd14238b8f933de6a8b599d1f5",
-      "file": "bunny-720-light.webm"
+      "video": "h264",
+      "audio": "aac",
+      "sha256": "801ea37e98c67e8d4d52d27a1045d12c84b28f74c804b72620148c9641a6ff6b",
+      "file": "bunny-720-light.mp4"
     },
     {
       "id": "bunny",
@@ -101,17 +109,17 @@
       "inputCodec": "h264",
       "preset": "balanced",
       "requestedCap": "720",
-      "filename": "bunny-local.webm",
-      "bytes": 1323349,
+      "filename": "bunny-local.mp4",
+      "bytes": 1178403,
       "seconds": 8.02,
-      "kbps": 1320,
+      "kbps": 1175,
       "width": 1280,
       "height": 720,
       "fps": "30/1",
-      "video": "vp8",
-      "audio": "opus",
-      "sha256": "895afb8c7fd81e033a00197a776efcda55a934a4300cf964ea55e7793fbc1e6a",
-      "file": "bunny-720-balanced.webm"
+      "video": "h264",
+      "audio": "aac",
+      "sha256": "f5f2500ef2576afb5c50f0c0ce002226dbbaf4388c6522a0467f6a4e1f672dd8",
+      "file": "bunny-720-balanced.mp4"
     },
     {
       "id": "bunny",
@@ -119,35 +127,60 @@
       "inputCodec": "h264",
       "preset": "strong",
       "requestedCap": "720",
-      "filename": "bunny-local.webm",
-      "bytes": 796124,
+      "filename": "bunny-local.mp4",
+      "bytes": 666733,
       "seconds": 8.02,
-      "kbps": 794,
+      "kbps": 665,
       "width": 1280,
       "height": 720,
       "fps": "30/1",
-      "video": "vp8",
-      "audio": "opus",
-      "sha256": "c0104e24debdbe8fb257a77bade079b1a5ed4cf8920b68bdf6504e18703d95b3",
-      "file": "bunny-720-strong.webm"
+      "video": "h264",
+      "audio": "aac",
+      "sha256": "e13854a9663488d64b15aa15825ae73fb72b41dfa0fc67a53af7eb7aa8b81ad3",
+      "file": "bunny-720-strong.mp4"
     },
     {
       "id": "bunny",
-      "name": "bunny-trim",
+      "name": "bunny-trim-precise",
       "inputCodec": "h264",
       "requestedCap": "720",
-      "trim": 3.2,
-      "filename": "bunny-local.webm",
-      "bytes": 939640,
+      "trimMode": "precise",
+      "range": [
+        0,
+        3.2
+      ],
+      "filename": "bunny-local.mp4",
+      "bytes": 895799,
       "seconds": 3.22,
-      "kbps": 2335,
+      "kbps": 2226,
       "width": 1280,
       "height": 720,
       "fps": "30/1",
-      "video": "vp8",
-      "audio": "opus",
-      "sha256": "d35a64ba492f83a8a6a19f247c68aefee7556e7a2671e63dc9036d672dd3edc4",
-      "file": "bunny-trim.webm"
+      "video": "h264",
+      "audio": "aac",
+      "sha256": "24882778bf568f5e89cdcf522983c65729d3d4ff63e5c332d6fa633786ed17d3",
+      "file": "bunny-trim-precise.mp4"
+    },
+    {
+      "id": "bunny",
+      "name": "bunny-trim-copy",
+      "inputCodec": "h264",
+      "trimMode": "copy",
+      "range": [
+        1.1,
+        3.2
+      ],
+      "filename": "bunny-local.mp4",
+      "bytes": 5261567,
+      "seconds": 2.166667,
+      "kbps": 19427,
+      "width": 3840,
+      "height": 2160,
+      "fps": "384/13",
+      "video": "h264",
+      "audio": "aac",
+      "sha256": "a49499efbca370106b14cd208cc8d89f11a6386fd05c0a5f671f4d39528ff28a",
+      "file": "bunny-trim-copy.mp4"
     },
     {
       "id": "steel",
@@ -155,17 +188,17 @@
       "inputCodec": "h264",
       "preset": "balanced",
       "requestedCap": "1080",
-      "filename": "steel-local.webm",
-      "bytes": 952414,
+      "filename": "steel-local.mp4",
+      "bytes": 922408,
       "seconds": 8.02,
-      "kbps": 950,
+      "kbps": 920,
       "width": 1920,
       "height": 800,
       "fps": "24/1",
-      "video": "vp8",
-      "audio": "opus",
-      "sha256": "46588096da737fa80f09c0bd73aa50f95a777b00a647af5c62902cf4d033ae73",
-      "file": "steel-1080-balanced.webm"
+      "video": "h264",
+      "audio": "aac",
+      "sha256": "14496304ba4ee076e8523f7a0513cde7f4031771b56def016bbed07bd5eb2c66",
+      "file": "steel-1080-balanced.mp4"
     },
     {
       "id": "steel",
@@ -173,17 +206,17 @@
       "inputCodec": "h264",
       "preset": "light",
       "requestedCap": "720",
-      "filename": "steel-local.webm",
-      "bytes": 1787799,
+      "filename": "steel-local.mp4",
+      "bytes": 1713626,
       "seconds": 8.02,
-      "kbps": 1783,
+      "kbps": 1709,
       "width": 1728,
       "height": 720,
       "fps": "24/1",
-      "video": "vp8",
-      "audio": "opus",
-      "sha256": "155b5d52423ef7915f38edf29b3b2070bc033faee4478f7bc03ca083f4970177",
-      "file": "steel-720-light.webm"
+      "video": "h264",
+      "audio": "aac",
+      "sha256": "7cba8401bf2ffeba22cd022d6a78d76a6b5ca3d60dae4cae9982f7e7f3c4c19c",
+      "file": "steel-720-light.mp4"
     },
     {
       "id": "steel",
@@ -191,17 +224,17 @@
       "inputCodec": "h264",
       "preset": "balanced",
       "requestedCap": "720",
-      "filename": "steel-local.webm",
-      "bytes": 955898,
+      "filename": "steel-local.mp4",
+      "bytes": 922017,
       "seconds": 8.02,
-      "kbps": 954,
+      "kbps": 920,
       "width": 1728,
       "height": 720,
       "fps": "24/1",
-      "video": "vp8",
-      "audio": "opus",
-      "sha256": "bd7b83ef2da36891b405bdc402959efeecb6be4a2e3759d50d43006b041affff",
-      "file": "steel-720-balanced.webm"
+      "video": "h264",
+      "audio": "aac",
+      "sha256": "3fadff04216da2b300cf85dcdb0e60017eda0497d375256d058ff330c87d83d7",
+      "file": "steel-720-balanced.mp4"
     },
     {
       "id": "steel",
@@ -209,35 +242,60 @@
       "inputCodec": "h264",
       "preset": "strong",
       "requestedCap": "720",
-      "filename": "steel-local.webm",
-      "bytes": 726063,
+      "filename": "steel-local.mp4",
+      "bytes": 529042,
       "seconds": 8.02,
-      "kbps": 724,
+      "kbps": 528,
       "width": 1728,
       "height": 720,
       "fps": "24/1",
-      "video": "vp8",
-      "audio": "opus",
-      "sha256": "00e6515eae5499610c31a2a1423dc3e11f6e0686bb8a7e2b4b0c0fbde44797ed",
-      "file": "steel-720-strong.webm"
+      "video": "h264",
+      "audio": "aac",
+      "sha256": "63be2f6fcbed0413582e40f4ba12414af78c98e99d3ef45c96254f3cc4f5584a",
+      "file": "steel-720-strong.mp4"
     },
     {
       "id": "steel",
-      "name": "steel-trim",
+      "name": "steel-trim-precise",
       "inputCodec": "h264",
       "requestedCap": "720",
-      "trim": 3.2,
-      "filename": "steel-local.webm",
-      "bytes": 710997,
+      "trimMode": "precise",
+      "range": [
+        0,
+        3.2
+      ],
+      "filename": "steel-local.mp4",
+      "bytes": 730030,
       "seconds": 3.22,
-      "kbps": 1766,
+      "kbps": 1814,
       "width": 1728,
       "height": 720,
+      "fps": "385/16",
+      "video": "h264",
+      "audio": "aac",
+      "sha256": "bae7864ed81ac9b5cc78f8953a1a24a69608b85d2a5b847d29f0ad43973f15cd",
+      "file": "steel-trim-precise.mp4"
+    },
+    {
+      "id": "steel",
+      "name": "steel-trim-copy",
+      "inputCodec": "h264",
+      "trimMode": "copy",
+      "range": [
+        1.1,
+        3.2
+      ],
+      "filename": "steel-local.mp4",
+      "bytes": 3166389,
+      "seconds": 2.108333,
+      "kbps": 12015,
+      "width": 1920,
+      "height": 800,
       "fps": "24/1",
-      "video": "vp8",
-      "audio": "opus",
-      "sha256": "6a02f523f6c9364e15d2b48acf7331b848cfd8303ecd42dc6a5a2f97cb0ecfaa",
-      "file": "steel-trim.webm"
+      "video": "h264",
+      "audio": "aac",
+      "sha256": "fd8c2852857c07716ec2500f98f7776e3f9f4cb3bc77a1016fd284d628c35861",
+      "file": "steel-trim-copy.mp4"
     },
     {
       "id": "bunny",
@@ -246,22 +304,34 @@
       "preset": "balanced",
       "requestedCap": "720",
       "filename": "bunny-h264-local.mp4",
-      "bytes": 750784,
+      "bytes": 783392,
       "seconds": 6.0,
-      "kbps": 1001,
+      "kbps": 1045,
       "width": 1280,
       "height": 720,
       "fps": "30/1",
       "video": "h264",
       "audio": null,
-      "sha256": "9fa68bf6d8060a7c78079b34420960f8469687a93805d18bf64967a1ddaeb1ca",
+      "sha256": "376316e5edf1a3afac07eb9c48a478341b358de5a92f145d80923648b2735ac9",
       "file": "bunny-import-h264.mp4"
     },
     {
       "id": "bunny",
       "name": "bunny-import-hevc",
       "inputCodec": "hevc",
-      "outcome": "timeout"
+      "preset": "balanced",
+      "requestedCap": "720",
+      "filename": "bunny-hevc-local.mp4",
+      "bytes": 782158,
+      "seconds": 6.0,
+      "kbps": 1043,
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "video": "h264",
+      "audio": null,
+      "sha256": "ad8826f81886efdba022ad226360d5b97631aff5cd1daf91e001e027444bb5fa",
+      "file": "bunny-import-hevc.mp4"
     },
     {
       "id": "bunny",
@@ -270,15 +340,15 @@
       "preset": "balanced",
       "requestedCap": "720",
       "filename": "bunny-av1-local.mp4",
-      "bytes": 750872,
+      "bytes": 777927,
       "seconds": 6.0,
-      "kbps": 1001,
+      "kbps": 1037,
       "width": 1280,
       "height": 720,
       "fps": "30/1",
       "video": "h264",
       "audio": null,
-      "sha256": "4d7ead31bcce2798b2b35d489fafa2825f0cc0a15dd7155193a7f7d256be85a0",
+      "sha256": "840594aa9c79bc4f92d374cc38703a0311e01d824c3c9df56d4040178ca87fae",
       "file": "bunny-import-av1.mp4"
     },
     {
@@ -288,22 +358,34 @@
       "preset": "balanced",
       "requestedCap": "720",
       "filename": "steel-h264-local.mp4",
-      "bytes": 595065,
+      "bytes": 606788,
       "seconds": 6.0,
-      "kbps": 793,
+      "kbps": 809,
       "width": 1280,
       "height": 534,
       "fps": "24/1",
       "video": "h264",
       "audio": null,
-      "sha256": "19cf5b59663db825b9721e20bc4c5d86de9949fc734d9bbf05d618ecf24ac61f",
+      "sha256": "0c6b3123b59772002ec1c121e72d6709f2596a13ded73994337d01b7ae3a44c5",
       "file": "steel-import-h264.mp4"
     },
     {
       "id": "steel",
       "name": "steel-import-hevc",
       "inputCodec": "hevc",
-      "outcome": "timeout"
+      "preset": "balanced",
+      "requestedCap": "720",
+      "filename": "steel-hevc-local.mp4",
+      "bytes": 605868,
+      "seconds": 6.0,
+      "kbps": 808,
+      "width": 1280,
+      "height": 534,
+      "fps": "24/1",
+      "video": "h264",
+      "audio": null,
+      "sha256": "8a2fe00f348256dead5cdbad5f07e6657bbc227c1bcf77f3537475de5763e053",
+      "file": "steel-import-hevc.mp4"
     },
     {
       "id": "steel",
@@ -312,15 +394,15 @@
       "preset": "balanced",
       "requestedCap": "720",
       "filename": "steel-av1-local.mp4",
-      "bytes": 591980,
+      "bytes": 605353,
       "seconds": 6.0,
-      "kbps": 789,
+      "kbps": 807,
       "width": 1280,
       "height": 534,
       "fps": "24/1",
       "video": "h264",
       "audio": null,
-      "sha256": "42160fd04b3438fb9923b1584ca5cbd7f7e9733f8f24bdda43b65cd620788850",
+      "sha256": "dcca5d44aa8af73fc7104e94e1c006c2a5f12deaa639bf030a54f5232ffc88c5",
       "file": "steel-import-av1.mp4"
     }
   ],
@@ -408,6 +490,116 @@
       "video": "av1",
       "sha256": "796da6e40b74110e490968a899ed08499ed01780a4bb46517728f4446af3bfc2",
       "audio": null
+    }
+  ],
+  "trimCopyPacketVerification": {
+    "method": "Each output track matches a contiguous sequence of SHA-256 packet payloads from its input",
+    "bunny": {
+      "videoPackets": 64,
+      "audioPackets": 100
+    },
+    "steel": {
+      "videoPackets": 77,
+      "audioPackets": 101
+    }
+  },
+  "figures": [
+    {
+      "file": "resolution-720p-1080p.png",
+      "source": "bunny",
+      "frame": 12,
+      "seconds": 0.4,
+      "crops": [
+        {
+          "input": "bunny-720-balanced.mp4",
+          "label": "720p • Balanced",
+          "rect": [
+            384,
+            304,
+            240,
+            168
+          ]
+        },
+        {
+          "input": "bunny-1080-balanced.mp4",
+          "label": "1080p • Balanced",
+          "rect": [
+            576,
+            456,
+            360,
+            252
+          ]
+        }
+      ],
+      "sha256": "8b0a474fcfdfebdd33fe09109518ff2179b527a5c92a3bd9091e00d117a20e45"
+    },
+    {
+      "file": "compression-light-strong.png",
+      "source": "steel",
+      "frame": 96,
+      "seconds": 4,
+      "crops": [
+        {
+          "input": "steel-720-light.mp4",
+          "label": "Light • 720p cap",
+          "rect": [
+            672,
+            180,
+            272,
+            190
+          ]
+        },
+        {
+          "input": "steel-720-strong.mp4",
+          "label": "Strong • 720p cap",
+          "rect": [
+            672,
+            180,
+            272,
+            190
+          ]
+        }
+      ],
+      "sha256": "5293e7852168bdfbd49f482b2d16f05cb6ca073fdfa7968bc817c4cc4b275aa4"
+    },
+    {
+      "file": "codec-h264-h265-av1.png",
+      "source": "bunny",
+      "frame": 78,
+      "seconds": 2.6,
+      "crops": [
+        {
+          "input": "bunny-h264.mp4",
+          "label": "H.264",
+          "rect": [
+            302,
+            328,
+            192,
+            164
+          ]
+        },
+        {
+          "input": "bunny-hevc.mp4",
+          "label": "H.265",
+          "rect": [
+            302,
+            328,
+            192,
+            164
+          ]
+        },
+        {
+          "input": "bunny-av1.mp4",
+          "label": "AV1",
+          "rect": [
+            302,
+            328,
+            192,
+            164
+          ]
+        }
+      ],
+      "sha256": "1b009d4e0e10b15f2e6a21334d2c5fa2493e52b62f236e6de213b0fbbf3955cd"
     }
   ]
 }
