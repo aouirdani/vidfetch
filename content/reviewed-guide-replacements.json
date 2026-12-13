@@ -13,5 +13,20 @@
     "reviewedAt": "2026-12-14",
     "image": "/guides/lab/codec-h264-h265-av1.webp",
     "sitemapLastModified": "2026-10-29"
+  },
+  "/blog/bitrate-vs-resolution": {
+    "reviewedAt": "2026-12-14",
+    "image": "/guides/lab/bitrate-resolution.webp",
+    "sitemapLastModified": "2026-10-29"
+  },
+  "/blog/mp3-vs-m4a": {
+    "reviewedAt": "2026-12-14",
+    "image": "/guides/lab/audio-file-sizes.webp",
+    "sitemapLastModified": "2026-10-29"
+  },
+  "/blog/mp4-vs-webm": {
+    "reviewedAt": "2026-12-14",
+    "image": "/guides/lab/same-frame-two-containers.webp",
+    "sitemapLastModified": "2026-10-29"
   }
 }

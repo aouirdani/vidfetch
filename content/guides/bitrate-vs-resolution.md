@@ -4,9 +4,9 @@
   "description": "Understand how pixels, data rate, duration and codecs work together, with a simple size calculation and examples for choosing a video.",
   "category": "Video quality",
   "created": "2026-10-12",
-  "updated": "2026-10-29",
+  "updated": "2026-12-14",
   "published": "2026-10-29",
-  "status": "ready",
+  "status": "published",
   "related": [
     "720p-1080p-4k",
     "reduce-video-size",
@@ -14,54 +14,97 @@
   ],
   "sources": [
     {
-      "title": "YouTube Help: bitrate and upload recommendations",
-      "url": "https://support.google.com/youtube/answer/1722171"
+      "title": "Big Buck Bunny credits",
+      "url": "https://bbb3d.renderfarming.net/download.html"
     },
     {
-      "title": "FFmpeg: bitrate options",
-      "url": "https://www.ffmpeg.org/ffmpeg.html"
+      "title": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+      "title": "ffprobe",
+      "url": "https://ffmpeg.org/ffprobe.html"
+    },
+    {
+      "title": "measurement notes",
+      "url": "https://github.com/aouirdani/vidfetch/blob/c091e47ca8b07127f79c0ce30201789c707bc40c/docs/seo/drafts/adsense-lot-3b/README.md"
+    },
+    {
+      "title": "Tears of Steel, © 2012 Blender Foundation",
+      "url": "https://mango.blender.org/about/"
+    },
+    {
+      "title": "Android media formats",
+      "url": "https://developer.android.com/media/platform/supported-formats"
     }
   ],
   "seoTitle": "Bitrate vs resolution: video quality and size",
-  "reviewedBy": null,
-  "reviewedAt": null,
-  "legacyPublished": true
+  "reviewedBy": "Aymane Ouirdani",
+  "reviewedAt": "2026-12-14",
+  "author": "Aymane Ouirdani",
+  "images": [
+    {
+      "src": "/guides/lab/bitrate-resolution.webp",
+      "alt": "Bunny’s eye and cheek in a 720p Light export enlarged to the same display grid as the 1080p Strong export",
+      "width": 736,
+      "height": 292
+    }
+  ]
 }
 ---
-Resolution describes how many pixels a frame contains. Bitrate describes how much data is used per second. Both affect a video, but they are not interchangeable. A high-resolution file with too little data for its scene can look worse than a lower-resolution file with a more suitable encoding. Duration is the other essential number when estimating size.
+If you are trying to meet a file-size limit, start with the video's duration and average bitrate. If small text or fine detail matters, keep enough pixels to make it legible and adjust the bitrate after checking a short export. Our 1080p Strong export of an eight-second animation was smaller than its 720p Light export, even though it contained more pixels per frame.
 
-## Pixels describe the frame
+## Start with the limit you are trying to meet
 
-A 1920 × 1080 frame contains more pixels than a 1280 × 720 frame. That offers space for more detail if the capture and encoding preserve it. It does not prove that the video is sharp, in focus or free of compression artifacts.
+A resolution such as 1920 × 1080 counts the pixels in each frame. A bitrate counts the data encoded per second. A file's total bitrate includes the video, audio and a small amount of overhead for things such as timing and indexing. Video tools often display the video target alone. If a target is marked 1,000 kb/s, the finished file can exceed that rate once audio is added, and the video encoder itself can land above or below the target.
 
-Frame rate adds another dimension: more frames per second describe motion more frequently. Content also matters. A still presentation slide and a rapidly moving camera do not challenge an encoder in the same way.
+At a fixed duration, file size is proportional to the measured average total bitrate. Changing resolution can make the picture easier to compress at that rate, or let you reduce the rate without ruining the intended viewing experience. The setting does not by itself specify how many bytes the encoder will use. A 1080p clip with a static background can fit the same budget as a lower-resolution clip with rapid movement, although the two clips will spend their data differently.
 
-## Bitrate describes the data budget
+## What eight exports actually weighed
 
-Bitrate is commonly given in kilobits or megabits per second. Bits and bytes are different units: eight bits make one byte. Some formats use variable bitrate, allocating more data to demanding sections and less to simpler ones.
+We used [Compress Video](/compress-video) with Strong (500 kb/s video target) and Light (2,000 kb/s video target), each at the 720p and 1080p height caps. Google Chrome 158.0.8127.108 on macOS supported AVC and AAC encoding. It produced H.264/AAC MP4 for all eight runs. We kept each eight-second working copy intact and used the tool's normal 128 kb/s AAC audio target. A cap limits height while preserving the original proportions. The 1080p cap therefore left the 1920 × 800 source at 1920 × 800.
 
-A displayed video bitrate may omit the audio track. A final file also carries container metadata. That is why a rough calculation and the actual size can differ. Treat a size shown before preparation as an estimate unless the source provides an exact complete-file length.
+| Source | Cap and preset | Actual output | File size (MB) | Total kb/s |
+| --- | --- | --- | ---: | ---: |
+| Big Buck Bunny | 720p Strong | 1280 × 720 | 0.667 | 665 |
+| Big Buck Bunny | 720p Light | 1280 × 720 | 2.198 | 2192 |
+| Big Buck Bunny | 1080p Strong | 1920 × 1080 | 0.787 | 785 |
+| Big Buck Bunny | 1080p Light | 1920 × 1080 | 2.225 | 2219 |
+| Tears of Steel | 720p Strong | 1728 × 720 | 0.529 | 528 |
+| Tears of Steel | 720p Light | 1728 × 720 | 1.714 | 1709 |
+| Tears of Steel | 1080p Strong | 1920 × 800 | 0.548 | 546 |
+| Tears of Steel | 1080p Light | 1920 × 800 | 1.715 | 1711 |
 
-## Calculate a useful estimate
+![Bunny’s eye and cheek in a 720p Light export enlarged to the same display grid as the 1080p Strong export](/guides/lab/bitrate-resolution.webp)
 
-For 60 seconds of video averaging 3 megabits per second, the video data alone is approximately `3,000,000 × 60 ÷ 8 = 22,500,000` bytes. That is 22.5 decimal megabytes, or about 21.5 mebibytes. Audio and container overhead increase the total.
+Frame 12 at 0.40 seconds into the excerpt. The 720p Light frame is scaled to 1920 × 1080 with bicubic filtering before both frames are cropped to the same display rectangle. Look at the eyelid and the fur above the cheek. The comparison shows these two encodes at one display zoom. Still from [Big Buck Bunny](https://bbb3d.renderfarming.net/download.html), © 2008 Blender Foundation, 4K Sunflower edition © 2013 Janus B. Kristensen. Crops from re-encoded copies. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
-Doubling duration at the same average bitrate roughly doubles size. Doubling resolution does not give such a direct size rule, because the encoder can allocate a different bitrate. See [720p, 1080p and 4K](/blog/720p-1080p-4k) for the pixel dimensions.
+At 720p, moving Bunny from Light to Strong brought the output from 2.198 MB to 0.667 MB. Keeping Light and moving from the 1080p to the 720p cap saved only about 0.027 MB in the same scene. On the *Tears of Steel* clip, the two Light results were within 1.9 kB of each other. These are measurements of two scenes under specific settings. Use them to decide what to test, especially when a frame contains fast motion, noise or tiny text.
 
-## Compare quality fairly
+**Method.** The excerpts are 01:56–02:04 from the 4K 30 fps *Big Buck Bunny* Sunflower release and 01:24–01:32 from the Xiph copy of *Tears of Steel*. We cut and transcoded H.264/AAC working copies once, then used identical inputs for every preset. File size is decimal MB. Total kb/s is saved bytes × 8 ÷ [ffprobe](https://ffmpeg.org/ffprobe.html) duration in seconds ÷ 1,000. The source clips and their modifications are listed in the [measurement notes](https://github.com/aouirdani/vidfetch/blob/c091e47ca8b07127f79c0ce30201789c707bc40c/docs/seo/drafts/adsense-lot-3b/README.md). [Big Buck Bunny credits](https://bbb3d.renderfarming.net/download.html) · [Tears of Steel, © 2012 Blender Foundation](https://mango.blender.org/about/) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
-Use the same source scene, playback size and listening volume. Look at fast motion, textures, fine text and dark gradients. Do not compare a clean studio recording with a noisy handheld clip and attribute every difference to bitrate.
+## Work backwards from a real upload budget
 
-Codecs and encoder settings affect how efficiently data is used. Equal bitrates across different codecs do not guarantee equal appearance. A higher-bitrate file made from a poor original cannot restore missing detail.
+For a 60-second clip and a limit of 12 MB, the ceiling is 1,600 kb/s total. Reserve 10% for variation and container overhead, leaving about 1,440 kb/s total. With [128 kb/s audio](/blog/mp3-vs-m4a), that gives about 1,312 kb/s for video. This calculation is a starting point for selecting a preset. After export, trust the actual byte count and leave room for any size increase caused by the receiving app. If an app states its limit in MiB, use 1,048,576 bytes per MiB when you calculate.
 
-## Choose the smallest useful copy
+Start with a scene that is hard to encode. For a sports clip, use a pan with grass or a crowd. For a screen recording, use the smallest text someone needs to read and a moment with scrolling. Test two presets at the same cap, then change the cap if the size or legibility still misses your goal. Use the same player and zoom for both copies. Keep the original in case someone needs a larger or clearer delivery file. [How to reduce video size](/blog/reduce-video-size)
 
-Decide whether you need a reference, a presentation copy or an editing source. For delivery, try the smaller available rendition on the destination device. For archival work, preserve the original instead of selecting solely on size.
+## Check the copy on the recipient’s phone
 
-VidFetch shows source formats and available size information. It does not create arbitrary custom-bitrate video encodes. If you own a file and need to compress a separate delivery copy, use [the reduction workflow](/blog/reduce-video-size).
+**iPhone.** Save the output in Files and check its size there. Open it at normal viewing size, then pause where a label or face matters. Inspect how the picture holds up during motion and seek near the end. If your recipient needs Photos, import this same copy into Photos and repeat the check. A successful preview in a browser does not guarantee that the sharing app accepts that file.
 
-## Common question
+**Android.** Open the saved file from Downloads, then open it in the gallery or messaging app that will receive it. Compare the same segment at the same zoom and make sure speech and background sound play. If the messaging service shrinks the uploaded copy, check that delivered file before using it as a reference. Android’s codec and container tables give a starting point for compatibility. [Android media formats](https://developer.android.com/media/platform/supported-formats)
 
-### Does 320 kbps MP3 improve a low-quality recording?
+## Common questions
 
-No bitrate label can recover information already missing from the source. Audio has the same basic distinction between data budget and original quality; see [MP3 versus M4A](/blog/mp3-vs-m4a).
+### Is higher bitrate always visible?
+
+At some point more data can produce very little visible improvement for a particular clip and display. Start with the lower setting that passes your viewing test, and raise it for the scenes where you can name a defect.
+
+### Why did a smaller export look worse around moving edges?
+
+A lower target gives the encoder less data during complicated motion. Compare the same frames, then try a less aggressive preset or fewer pixels at the same size budget.
+
+### Can a 720p copy be better for archiving than the original?
+
+Keep the original to preserve the detail available at capture. Make a separate 720p delivery copy and mark its intended use. [Understanding 720p, 1080p and 4K](/blog/720p-1080p-4k)
