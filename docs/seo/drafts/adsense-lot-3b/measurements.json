@@ -1,0 +1,790 @@
+{
+  "channel": "chrome",
+  "platform": "darwin",
+  "arch": "arm64",
+  "browser": "158.0.8127.108",
+  "runs": [
+    {
+      "path": "/compress-video",
+      "name": "bunny-720-strong",
+      "input": "bunny.mp4",
+      "options": {
+        "maxHeight": "720",
+        "preset": "strong"
+      },
+      "file": "bunny-720-strong.mp4",
+      "bytes": 666733,
+      "measured": {
+        "file": "bunny-720-strong.mp4",
+        "bytes": 666733,
+        "seconds": 8.02,
+        "meanFileKbps": 665.0703241895262,
+        "sha256": "2ff04dec2790089f3383b1a8451134338dc9c5c13542967715723467ec702636",
+        "streams": [
+          {
+            "codec_type": "video",
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "avg_frame_rate": "30/1"
+          },
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/compress-video",
+      "name": "bunny-720-light",
+      "input": "bunny.mp4",
+      "options": {
+        "maxHeight": "720",
+        "preset": "light"
+      },
+      "file": "bunny-720-light.mp4",
+      "bytes": 2197666,
+      "measured": {
+        "file": "bunny-720-light.mp4",
+        "bytes": 2197666,
+        "seconds": 8.02,
+        "meanFileKbps": 2192.1855361596013,
+        "sha256": "3177f66460fb7dc4487aa3a4b02f2847b343a6e60a46eb9a24367fb4afbb9e78",
+        "streams": [
+          {
+            "codec_type": "video",
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "avg_frame_rate": "30/1"
+          },
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/compress-video",
+      "name": "bunny-1080-strong",
+      "input": "bunny.mp4",
+      "options": {
+        "maxHeight": "1080",
+        "preset": "strong"
+      },
+      "file": "bunny-1080-strong.mp4",
+      "bytes": 786678,
+      "measured": {
+        "file": "bunny-1080-strong.mp4",
+        "bytes": 786678,
+        "seconds": 8.02,
+        "meanFileKbps": 784.7162094763092,
+        "sha256": "0fee36c037a909e9394ebd9a32628d872f84d0249295d322b62fc7f29761e353",
+        "streams": [
+          {
+            "codec_type": "video",
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1"
+          },
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/compress-video",
+      "name": "bunny-1080-light",
+      "input": "bunny.mp4",
+      "options": {
+        "maxHeight": "1080",
+        "preset": "light"
+      },
+      "file": "bunny-1080-light.mp4",
+      "bytes": 2224618,
+      "measured": {
+        "file": "bunny-1080-light.mp4",
+        "bytes": 2224618,
+        "seconds": 8.02,
+        "meanFileKbps": 2219.0703241895267,
+        "sha256": "533d292427a1ba5465e70b69a567531a646868bb1832ab20ba854bf16399e252",
+        "streams": [
+          {
+            "codec_type": "video",
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "30/1"
+          },
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/video-to-mp3",
+      "name": "bunny-mp3-128",
+      "input": "bunny.mp4",
+      "options": {
+        "audioFormat": "mp3",
+        "bitrate": "128"
+      },
+      "file": "bunny-mp3-128.mp3",
+      "bytes": 129053,
+      "measured": {
+        "file": "bunny-mp3-128.mp3",
+        "bytes": 129053,
+        "seconds": 8.040979,
+        "meanFileKbps": 128.39531106846567,
+        "sha256": "4eb7ef594645945821f00ead6b8d632cc144264c2d6c198a0c6b176a1f18de35",
+        "streams": [
+          {
+            "codec_type": "audio",
+            "codec_name": "mp3",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/video-to-mp3",
+      "name": "bunny-mp3-192",
+      "input": "bunny.mp4",
+      "options": {
+        "audioFormat": "mp3",
+        "bitrate": "192"
+      },
+      "file": "bunny-mp3-192.mp3",
+      "bytes": 193373,
+      "measured": {
+        "file": "bunny-mp3-192.mp3",
+        "bytes": 193373,
+        "seconds": 8.040979,
+        "meanFileKbps": 192.38751898245226,
+        "sha256": "55b8a36c43aa50f40f43660c992207288605dc3db6177b1922228df68eb55055",
+        "streams": [
+          {
+            "codec_type": "audio",
+            "codec_name": "mp3",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/video-to-mp3",
+      "name": "bunny-mp3-320",
+      "input": "bunny.mp4",
+      "options": {
+        "audioFormat": "mp3",
+        "bitrate": "320"
+      },
+      "file": "bunny-mp3-320.mp3",
+      "bytes": 322013,
+      "measured": {
+        "file": "bunny-mp3-320.mp3",
+        "bytes": 322013,
+        "seconds": 8.040979,
+        "meanFileKbps": 320.37193481042544,
+        "sha256": "d2c98b34fc9eb133eede71040debcf5f8b31f6c8a858d8fba2568993f0f17be0",
+        "streams": [
+          {
+            "codec_type": "audio",
+            "codec_name": "mp3",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/video-to-mp3",
+      "name": "bunny-aac-copy",
+      "input": "bunny.mp4",
+      "options": {
+        "audioFormat": "m4a"
+      },
+      "file": "bunny-aac-copy.m4a",
+      "bytes": 130732,
+      "measured": {
+        "file": "bunny-aac-copy.m4a",
+        "bytes": 130732,
+        "seconds": 8.0,
+        "meanFileKbps": 130.732,
+        "sha256": "e93525e05b588dd735e95580be756c768640d4d1d4361eb7102e6241ef3bfa29",
+        "streams": [
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/compress-video",
+      "name": "steel-720-strong",
+      "input": "steel.mp4",
+      "options": {
+        "maxHeight": "720",
+        "preset": "strong"
+      },
+      "file": "steel-720-strong.mp4",
+      "bytes": 529041,
+      "measured": {
+        "file": "steel-720-strong.mp4",
+        "bytes": 529041,
+        "seconds": 8.02,
+        "meanFileKbps": 527.7216957605985,
+        "sha256": "30d12c2a1d09bebb794012e3c9543188aa1dc4b422df650176bfc9c85b088c9e",
+        "streams": [
+          {
+            "codec_type": "video",
+            "codec_name": "h264",
+            "width": 1728,
+            "height": 720,
+            "avg_frame_rate": "24/1"
+          },
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/compress-video",
+      "name": "steel-720-light",
+      "input": "steel.mp4",
+      "options": {
+        "maxHeight": "720",
+        "preset": "light"
+      },
+      "file": "steel-720-light.mp4",
+      "bytes": 1713625,
+      "measured": {
+        "file": "steel-720-light.mp4",
+        "bytes": 1713625,
+        "seconds": 8.02,
+        "meanFileKbps": 1709.351620947631,
+        "sha256": "da0b68bc967445d2d0245ce421f633c65e525574ee4b4ea7d90b01a64fc7bae5",
+        "streams": [
+          {
+            "codec_type": "video",
+            "codec_name": "h264",
+            "width": 1728,
+            "height": 720,
+            "avg_frame_rate": "24/1"
+          },
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/compress-video",
+      "name": "steel-1080-strong",
+      "input": "steel.mp4",
+      "options": {
+        "maxHeight": "1080",
+        "preset": "strong"
+      },
+      "file": "steel-1080-strong.mp4",
+      "bytes": 547576,
+      "measured": {
+        "file": "steel-1080-strong.mp4",
+        "bytes": 547576,
+        "seconds": 8.02,
+        "meanFileKbps": 546.2104738154613,
+        "sha256": "7e6d125a2f378d074d42bb52689fbef2b6eb0a78ec30f4e2adc08a380c1f6063",
+        "streams": [
+          {
+            "codec_type": "video",
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 800,
+            "avg_frame_rate": "24/1"
+          },
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/compress-video",
+      "name": "steel-1080-light",
+      "input": "steel.mp4",
+      "options": {
+        "maxHeight": "1080",
+        "preset": "light"
+      },
+      "file": "steel-1080-light.mp4",
+      "bytes": 1715463,
+      "measured": {
+        "file": "steel-1080-light.mp4",
+        "bytes": 1715463,
+        "seconds": 8.02,
+        "meanFileKbps": 1711.1850374064838,
+        "sha256": "2e79ca44177179249fd55dcf7f53d86485a6b85673b0623081c0715ba9ee2347",
+        "streams": [
+          {
+            "codec_type": "video",
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 800,
+            "avg_frame_rate": "24/1"
+          },
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/video-to-mp3",
+      "name": "steel-mp3-128",
+      "input": "steel.mp4",
+      "options": {
+        "audioFormat": "mp3",
+        "bitrate": "128"
+      },
+      "file": "steel-mp3-128.mp3",
+      "bytes": 128832,
+      "measured": {
+        "file": "steel-mp3-128.mp3",
+        "bytes": 128832,
+        "seconds": 8.040979,
+        "meanFileKbps": 128.17543734413434,
+        "sha256": "0825289fdcafec85d82920ac03371dd58d9ea2ce1b3c95c7e39b86157deefeb3",
+        "streams": [
+          {
+            "codec_type": "audio",
+            "codec_name": "mp3",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/video-to-mp3",
+      "name": "steel-mp3-192",
+      "input": "steel.mp4",
+      "options": {
+        "audioFormat": "mp3",
+        "bitrate": "192"
+      },
+      "file": "steel-mp3-192.mp3",
+      "bytes": 193152,
+      "measured": {
+        "file": "steel-mp3-192.mp3",
+        "bytes": 193152,
+        "seconds": 8.040979,
+        "meanFileKbps": 192.16764525812093,
+        "sha256": "fd1efd419c67d9a5f21056037bf7a0c99f85011822142d95063efdf57225c827",
+        "streams": [
+          {
+            "codec_type": "audio",
+            "codec_name": "mp3",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/video-to-mp3",
+      "name": "steel-mp3-320",
+      "input": "steel.mp4",
+      "options": {
+        "audioFormat": "mp3",
+        "bitrate": "320"
+      },
+      "file": "steel-mp3-320.mp3",
+      "bytes": 321792,
+      "measured": {
+        "file": "steel-mp3-320.mp3",
+        "bytes": 321792,
+        "seconds": 8.040979,
+        "meanFileKbps": 320.15206108609414,
+        "sha256": "478cc3b1e5482f978a8ef2917afd800750c9104e382fd55e5773beb5b5525525",
+        "streams": [
+          {
+            "codec_type": "audio",
+            "codec_name": "mp3",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/video-to-mp3",
+      "name": "steel-aac-copy",
+      "input": "steel.mp4",
+      "options": {
+        "audioFormat": "m4a"
+      },
+      "file": "steel-aac-copy.m4a",
+      "bytes": 132551,
+      "measured": {
+        "file": "steel-aac-copy.m4a",
+        "bytes": 132551,
+        "seconds": 8.000333,
+        "meanFileKbps": 132.5454827942787,
+        "sha256": "3442cf2e506d7915e2b4928b2f382a8faff66236da2e9a2965c419012e1ae939",
+        "streams": [
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/trim-video",
+      "name": "steel-avc-copy",
+      "input": "steel-avc.mp4",
+      "options": {
+        "start": "1.1",
+        "end": "5.1",
+        "mode": "copy"
+      },
+      "file": "steel-avc-copy.mp4",
+      "bytes": 756551,
+      "measured": {
+        "file": "steel-avc-copy.mp4",
+        "bytes": 756551,
+        "seconds": 4.108333,
+        "meanFileKbps": 1473.202878150335,
+        "sha256": "e68ec195a70473fecb8b245a8e71d992c917974be59506c16004dd7642c2380d",
+        "streams": [
+          {
+            "codec_type": "video",
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 534,
+            "avg_frame_rate": "2976/125"
+          },
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/trim-video",
+      "name": "steel-avc-precise",
+      "input": "steel-avc.mp4",
+      "options": {
+        "start": "1.1",
+        "end": "5.1",
+        "mode": "precise",
+        "maxHeight": "720"
+      },
+      "file": "steel-avc-precise.mp4",
+      "bytes": 889592,
+      "measured": {
+        "file": "steel-avc-precise.mp4",
+        "bytes": 889592,
+        "seconds": 4.030688,
+        "meanFileKbps": 1765.6380250716504,
+        "sha256": "b99fec3441ace6301ab0abe8ae62a21cc4d128b4632c946ba525cae44f44449f",
+        "streams": [
+          {
+            "codec_type": "video",
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 534,
+            "avg_frame_rate": "97/4"
+          },
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/trim-video",
+      "name": "steel-vp9-copy",
+      "input": "steel-vp9.webm",
+      "options": {
+        "start": "1.1",
+        "end": "5.1",
+        "mode": "copy"
+      },
+      "file": "steel-vp9-copy.webm",
+      "bytes": 708161,
+      "measured": {
+        "file": "steel-vp9-copy.webm",
+        "bytes": 708161,
+        "seconds": 5.125,
+        "meanFileKbps": 1105.4220487804878,
+        "sha256": "b7c6645f016d2bfb7e1b332a8c2f7e52e7d185ac67243ffe8be6463ab0ad954f",
+        "streams": [
+          {
+            "codec_type": "video",
+            "codec_name": "vp9",
+            "width": 1280,
+            "height": 534,
+            "avg_frame_rate": "24/1"
+          },
+          {
+            "codec_type": "audio",
+            "codec_name": "opus",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/trim-video",
+      "name": "steel-vp9-precise",
+      "input": "steel-vp9.webm",
+      "options": {
+        "start": "1.1",
+        "end": "5.1",
+        "mode": "precise",
+        "maxHeight": "720"
+      },
+      "file": "steel-vp9-precise.mp4",
+      "bytes": 881129,
+      "measured": {
+        "file": "steel-vp9-precise.mp4",
+        "bytes": 881129,
+        "seconds": 4.030688,
+        "meanFileKbps": 1748.8408926714249,
+        "sha256": "a2c58b9b1ae01cd7608568622494390c0e997b350b3a2e9fe45dbfc52376321e",
+        "streams": [
+          {
+            "codec_type": "video",
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 534,
+            "avg_frame_rate": "97/4"
+          },
+          {
+            "codec_type": "audio",
+            "codec_name": "aac",
+            "channels": 2,
+            "sample_rate": "48000",
+            "avg_frame_rate": "0/0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/video-to-mp3",
+      "name": "opus-to-m4a",
+      "input": "steel-vp9.webm",
+      "options": {
+        "audioFormat": "m4a"
+      },
+      "result": "AAC input required"
+    }
+  ],
+  "webCodecs": {
+    "avc": true,
+    "aac": true
+  },
+  "conversionNetwork": "only same-origin GET requests without a request body",
+  "inputs": [
+    {
+      "file": "bunny.mp4",
+      "bytes": 22855175,
+      "seconds": 8.0,
+      "meanFileKbps": 22855.175,
+      "sha256": "d2ac8d7ed761a4bf6a55aaa028ae48f5d756ac7ecdd7927148bb92bf04f94244",
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 3840,
+          "height": 2160,
+          "avg_frame_rate": "30/1"
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "channels": 2,
+          "sample_rate": "48000",
+          "avg_frame_rate": "0/0"
+        }
+      ]
+    },
+    {
+      "file": "steel.mp4",
+      "bytes": 7620816,
+      "seconds": 8.0,
+      "meanFileKbps": 7620.816,
+      "sha256": "6c41627a1605687ee04a3f51dbe34d39a93d1cc9d71472530dfb209f88533508",
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 800,
+          "avg_frame_rate": "24/1"
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "channels": 2,
+          "sample_rate": "48000",
+          "avg_frame_rate": "0/0"
+        }
+      ]
+    },
+    {
+      "file": "steel-avc.mp4",
+      "bytes": 1143954,
+      "seconds": 8.0,
+      "meanFileKbps": 1143.954,
+      "sha256": "3c835f0bda550b01b4f1904b0b3c60519e4c9bbe7a57da3cec5a52b3a546dd39",
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 534,
+          "avg_frame_rate": "24/1"
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "channels": 2,
+          "sample_rate": "48000",
+          "avg_frame_rate": "0/0"
+        }
+      ]
+    },
+    {
+      "file": "steel-vp9.webm",
+      "bytes": 1118091,
+      "seconds": 8.007,
+      "meanFileKbps": 1117.1135256650432,
+      "sha256": "905715a47c88e44724415e54f7c1f7911acec33c54eec126999001b373291b8a",
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "vp9",
+          "width": 1280,
+          "height": 534,
+          "avg_frame_rate": "24/1"
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "opus",
+          "channels": 2,
+          "sample_rate": "48000",
+          "avg_frame_rate": "0/0"
+        }
+      ]
+    },
+    {
+      "file": "steel-vp9.mp4",
+      "bytes": 1122527,
+      "seconds": 8.0,
+      "meanFileKbps": 1122.527,
+      "sha256": "c6c1b591ba3fd58b68495add09936218d2e559531589ae12d07f162f4fb555be",
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "vp9",
+          "width": 1280,
+          "height": 534,
+          "avg_frame_rate": "192000/7999"
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "opus",
+          "channels": 2,
+          "sample_rate": "48000",
+          "avg_frame_rate": "0/0"
+        }
+      ]
+    }
+  ],
+  "packetVerification": {
+    "bunny-aac-copy.m4a": {
+      "a:0": 376
+    },
+    "steel-aac-copy.m4a": {
+      "a:0": 376
+    },
+    "steel-vp9.mp4": {
+      "v:0": 192,
+      "a:0": 401
+    },
+    "steel-avc-copy.mp4": {
+      "v:0": 124,
+      "a:0": 190
+    },
+    "steel-vp9-copy.webm": {
+      "v:0": 123,
+      "a:0": 221
+    }
+  },
+  "release": "19ad9a366e7377b7d9df79cb3f3effd749c278b4",
+  "measurementDate": "2026-12-14",
+  "ffmpeg": "ffmpeg version 8.1.2 Copyright (c) 2000-2026 the FFmpeg developers"
+}
