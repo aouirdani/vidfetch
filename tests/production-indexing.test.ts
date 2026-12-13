@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import frozen from './fixtures/public-indexing-expected.json';
 import lot1 from './fixtures/adsense-lot1.json';
+import reviewedReplacements from '../content/reviewed-guide-replacements.json';
 import sitemap from '../src/app/sitemap';
 import { resolvePage, languageAlternates } from '../src/lib/site-pages';
 import { localizedMetadata } from '../src/lib/localized-seo';
@@ -35,13 +36,34 @@ test('all 106 baseline URLs stay public with the same canonical and the approved
   }
 });
 
-test('the 34 legacy guides retain their actual dates, content and all pre-existing metadata', () => {
+test('legacy pages retain their first publication dates and only approved replacements change their content', () => {
   assert.equal(frozen.guides.length, 34);
+  const replacements: Readonly<Record<string, { reviewedAt: string; image: string; sitemapLastModified: string }>> = reviewedReplacements;
+  const remaining = new Set(Object.keys(replacements));
   for (const previous of frozen.guides) {
     const guide = guides(previous.locale as Locale).find(g => g.id === previous.id)!;
     assert.ok(guide, previous.path);
-    assert.equal(guide.legacyPublished, true, previous.path);
     assert.equal(guide.published, previous.published, previous.path);
+    const replacement = replacements[previous.path];
+    if (replacement) {
+      remaining.delete(previous.path);
+      assert.equal(guide.legacyPublished, undefined, previous.path);
+      assert.equal(isLegacyPublishedGuide({ ...guide, legacyPublished: true }), false, previous.path);
+      assert.equal(guide.status, 'published', previous.path);
+      assert.equal(guide.reviewedBy, 'Aymane Ouirdani', previous.path);
+      assert.equal(guide.reviewedAt, replacement.reviewedAt, previous.path);
+      assert.equal(guide.updated, replacement.reviewedAt, previous.path);
+      assert.equal(replacement.sitemapLastModified, previous.metadata.updated, previous.path);
+      assert.equal(guide.title, previous.metadata.title, previous.path);
+      assert.equal(guide.description, previous.metadata.description, previous.path);
+      assert.equal(guide.seoTitle, (previous.metadata as { seoTitle?: string }).seoTitle, previous.path);
+      assert.notEqual(createHash('sha256').update(guide.body).digest('hex'), previous.bodySha256, previous.path);
+      assert.deepEqual(guide.images?.map(image => image.src), [replacement.image], previous.path);
+      assert.ok(isReviewedGuide(guide) && isPublishedGuide(guide), previous.path);
+      assert.equal(guideSchema(guide).datePublished, previous.published, previous.path);
+      continue;
+    }
+    assert.equal(guide.legacyPublished, true, previous.path);
     const reviewed = isReviewedGuide(guide);
     assert.equal(createHash('sha256').update(guide.body).digest('hex'), previous.bodySha256, previous.path);
     const metadata = Object.fromEntries(Object.entries(guide).filter(([key]) => !['body','minutes','id','locale','slug','legacyPublished','reviewedBy','reviewedAt'].includes(key)));
@@ -51,6 +73,7 @@ test('the 34 legacy guides retain their actual dates, content and all pre-existi
     assert.equal(guideSchema(guide).author['@type'], reviewed ? 'Person' : 'Organization');
     assert.equal(guideSchema(guide).datePublished, previous.published);
   }
+  assert.equal(remaining.size, 0);
 });
 
 test('legacy publication cannot be assigned to a new guide or the new series', () => {

@@ -1,8 +1,10 @@
 import { test } from "node:test";
+import reviewedReplacements from '../content/reviewed-guide-replacements.json';
+import frozenIndexing from './fixtures/public-indexing-expected.json';
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { LANGUAGES, LOCALES, homePath, sectionPath, interpolate } from "../src/i18n/config";
+import { LANGUAGES, LOCALES, homePath, sectionPath, articlePath, interpolate } from "../src/i18n/config";
 import { dictionaries } from "../src/i18n/dictionaries";
 import { sitePages, resolvePage, languageAlternates } from "../src/lib/site-pages";
 import { localizedMetadata } from "../src/lib/localized-seo";
@@ -108,7 +110,15 @@ test("seventy complete translations retain provenance and remain unavailable pen
       assert.equal(guide.status, "review"); assert.equal(guide.published, null);
       assert.equal(isPublishedGuide(guide), false);
       assert.match(guide.sourceSha256!, /^[a-f0-9]{64}$/);
-      assert.equal(guide.sourceBodySha256, createHash("sha256").update(guides().find(g => g.id === guide.id)!.body).digest("hex"));
+      const source = guides().find(g => g.id === guide.id)!;
+      const sourceDigest = createHash("sha256").update(source.body).digest("hex");
+      if (Object.hasOwn(reviewedReplacements, articlePath("en", source.slug))) {
+        const original = frozenIndexing.guides.find(g => g.locale === "en" && g.id === guide.id)!;
+        assert.equal(guide.sourceBodySha256, original.bodySha256);
+        assert.notEqual(guide.sourceBodySha256, sourceDigest, "an older translation must be refreshed before review");
+      } else {
+        assert.equal(guide.sourceBodySha256, sourceDigest);
+      }
       assert.ok(guide.body.split(/\s+/).length >= 250, `${locale}/${guide.id}`);
       assert.ok([...guide.body.matchAll(/^## /gm)].length >= 5);
       assert.ok([...guide.body.matchAll(/^### /gm)].length >= 1);

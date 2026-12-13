@@ -36,11 +36,15 @@ export function guides(locale: Locale = "en"): Guide[] {
   catalogues.set(locale, result); return result;
 }
 export function guideFor(slug: string, locale: Locale = "en") { return guides(locale).find(guide => guide.slug === slug); }
-/** Strict calendar dates; Date.parse alone silently normalises dates such as February 30. */
-export function isRealPastDate(value: unknown): value is string {
+const publisherCalendar = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit",
+});
+
+/** Editorial dates follow the publisher's calendar. Date.parse alone accepts dates such as February 30. */
+export function isRealPastDate(value: unknown, now = new Date()): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value && value <= new Date().toISOString().slice(0, 10);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value && value <= publisherCalendar.format(now);
 }
 export function isReviewedGuide(guide: Guide) {
   if (!guide || guide.reviewedBy !== PUBLISHER.name || !isRealPastDate(guide.reviewedAt) || unfinishedGuide(guide)) return false;

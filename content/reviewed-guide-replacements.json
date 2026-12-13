@@ -1,0 +1,17 @@
+{
+  "/blog/720p-1080p-4k": {
+    "reviewedAt": "2026-12-14",
+    "image": "/guides/lab/resolution-720p-1080p.webp",
+    "sitemapLastModified": "2026-10-29"
+  },
+  "/blog/reduce-video-size": {
+    "reviewedAt": "2026-12-14",
+    "image": "/guides/lab/compression-light-strong.webp",
+    "sitemapLastModified": "2026-10-29"
+  },
+  "/blog/h264-h265-av1": {
+    "reviewedAt": "2026-12-14",
+    "image": "/guides/lab/codec-h264-h265-av1.webp",
+    "sitemapLastModified": "2026-10-29"
+  }
+}

@@ -3,6 +3,7 @@
 import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from html.parser import HTMLParser
 import json
 import os
@@ -17,7 +18,8 @@ from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 import xml.etree.ElementTree as ET
 
 ORIGIN = 'https://vidfetch.app'
-FIXTURES = Path(__file__).resolve().parents[2] / 'tests' / 'fixtures'
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURES = ROOT / 'tests' / 'fixtures'
 WORKERS = 12
 URL_TIMEOUT = 30
 TIMINGS = []
@@ -259,6 +261,24 @@ def check_not_found(base):
     assert not parser.data['adsense'] and not parser.ad_scripts, '404 gained AdSense'
 
 
+def expected_guide_schema(path, old, replacements):
+    change = replacements.get(path)
+    if not change:
+        return old
+    expected = deepcopy(old)
+    articles = [node for graph in expected for node in graph.get('@graph', [graph])
+                if node.get('@type') == 'BlogPosting' and node.get('url') == ORIGIN + path]
+    assert len(articles) == 1, (path, 'replacement must retain its BlogPosting')
+    article, = articles
+    if article['author'].get('@type') == 'Person':
+        return old
+    assert article['author'] == {'@type': 'Organization', 'name': 'VidFetch', 'url': ORIGIN}, path
+    assert article['dateModified'] == change['sitemapLastModified'], path
+    article.update(author={'@type': 'Person', 'name': 'Aymane Ouirdani', 'url': ORIGIN + '/about'},
+                   dateModified=change['reviewedAt'], image=[ORIGIN + change['image']])
+    return expected
+
+
 def run(base, previous=None, subset=False, expected_release=None):
     assert base == ORIGIN or urlsplit(base).hostname in ['127.0.0.1', 'localhost'], 'unsupported origin'
     started = time.monotonic()
@@ -290,6 +310,7 @@ def run(base, previous=None, subset=False, expected_release=None):
             assert adsense_scope == check_adsense_scope(previous['pages'], lot1=bool(noindex)), 'production AdSense scope changed'
     check_not_found(base)
     if previous:
+        replacements = json.loads((ROOT / 'content' / 'reviewed-guide-replacements.json').read_text())
         for path, data in pages.items():
             old = previous['pages'].get(path)
             if old:
@@ -300,10 +321,16 @@ def run(base, previous=None, subset=False, expected_release=None):
                         old['adsense'] = []
                     if path in retired:
                         old.update(hreflang={}, robots=['noindex, follow'])
-                for key in ['title', 'h1', 'description', 'canonical', 'hreflang', 'robots', 'adsense', 'json']:
+                for key in ['title', 'h1', 'description', 'canonical', 'hreflang', 'robots', 'adsense']:
                     assert data[key] == old[key], (path, key + ' changed')
+                schema = expected_guide_schema(path, old['json'], replacements)
+                replacing_guide = schema != old['json']
+                if replacing_guide:
+                    assert raw_assets['/sitemap.xml'] == previous['assets']['/sitemap.xml'], 'Sitemap changed during guide replacements'
+                assert data['json'] == schema, (path, 'json changed')
                 for target, count in old['links'].items():
-                    if target in paths:
+                    # Heading anchors in a revised table of contents resolve to the page itself.
+                    if target in paths and (target != path or not replacing_guide):
                         assert data['links'].get(target, 0) >= count, (path, target, 'fewer internal links')
     if not subset:
         frozen = json.loads((FIXTURES / 'public-indexing-expected.json').read_text())

@@ -1,8 +1,4 @@
 {
-  "en/720p-1080p-4k": {
-    "path": "/blog/720p-1080p-4k",
-    "published": "2026-10-29"
-  },
   "en/backup-your-videos": {
     "path": "/blog/backup-your-videos",
     "published": "2026-10-29"
@@ -11,20 +7,12 @@
     "path": "/blog/bitrate-vs-resolution",
     "published": "2026-10-29"
   },
-  "en/h264-h265-av1": {
-    "path": "/blog/h264-h265-av1",
-    "published": "2026-10-29"
-  },
   "en/mp3-vs-m4a": {
     "path": "/blog/mp3-vs-m4a",
     "published": "2026-10-29"
   },
   "en/mp4-vs-webm": {
     "path": "/blog/mp4-vs-webm",
-    "published": "2026-10-29"
-  },
-  "en/reduce-video-size": {
-    "path": "/blog/reduce-video-size",
     "published": "2026-10-29"
   },
   "en/save-tiktok-phone-gallery": {

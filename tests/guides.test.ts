@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { guides, availableGuides, guideFor, guideSchema, headingId } from "../src/lib/guides";
+import { guides, availableGuides, guideFor, guideSchema, headingId, isRealPastDate } from "../src/lib/guides";
 import { SITE, jsonLdGraph } from "../src/lib/seo";
 
 test("published baseline and prepared guides have unique metadata, real dates and resolvable internal links", () => {
@@ -9,9 +9,8 @@ test("published baseline and prepared guides have unique metadata, real dates an
   assert.equal(new Set(all.map(a => a.description)).size, all.length);
   for (const a of all) {
     assert.ok(a.body.split(/\s+/).length >= 380, a.slug);
-    const today = new Date().toISOString().slice(0, 10);
-    assert.ok(a.updated >= a.created && a.updated <= today);
-    if (a.published) assert.ok(a.published >= a.created && a.published <= today);
+    assert.ok(a.updated >= a.created && isRealPastDate(a.updated));
+    if (a.published) assert.ok(a.published >= a.created && isRealPastDate(a.published));
     assert.ok(a.sources.length >= 2);
     assert.ok(a.related.every(slug => guideFor(slug)));
     for (const match of a.body.matchAll(/\]\(\/blog\/([a-z0-9-]+)\)/g)) assert.ok(guideFor(match[1]), match[1]);
@@ -53,4 +52,9 @@ test("human publication gate rejects bypasses and invalid calendar dates in ever
     assert.equal(isReviewedGuide({...good,reviewedBy:null,publicationRequested:true}), false);
     if(locale!=='en') assert.equal(isPublishedGuide({...good,sourceBodySha256:'0'.repeat(64)}), false);
   }
+});
+
+test("editorial review dates turn over at midnight in Paris", () => {
+  assert.equal(isRealPastDate("2026-12-14", new Date("2026-12-13T22:59:59Z")), false);
+  assert.equal(isRealPastDate("2026-12-14", new Date("2026-12-13T23:00:00Z")), true);
 });
