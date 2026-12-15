@@ -28,5 +28,25 @@
     "reviewedAt": "2026-12-14",
     "image": "/guides/lab/same-frame-two-containers.webp",
     "sitemapLastModified": "2026-10-29"
+  },
+  "/blog/video-download-fails": {
+    "reviewedAt": "2026-12-15",
+    "image": "/guides/lab/incomplete-download.webp",
+    "sitemapLastModified": "2026-10-29"
+  },
+  "/blog/backup-your-videos": {
+    "reviewedAt": "2026-12-15",
+    "image": "/guides/lab/archive-vs-share.webp",
+    "sitemapLastModified": "2026-10-29"
+  },
+  "/blog/video-format-smartphone": {
+    "reviewedAt": "2026-12-15",
+    "image": "/guides/lab/phone-landscape-portrait.webp",
+    "sitemapLastModified": "2026-10-29"
+  },
+  "/blog/video-to-audio": {
+    "reviewedAt": "2026-12-15",
+    "image": "/guides/lab/precise-trim-start.webp",
+    "sitemapLastModified": "2026-10-29"
   }
 }
